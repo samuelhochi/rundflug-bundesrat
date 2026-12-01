@@ -96,15 +96,21 @@
       e.o1.connect(e.g1); e.g1.connect(e.lp); e.o2.connect(e.g2); e.g2.connect(e.lp);
       // Puls-Modulation (Zylinder-Charakter)
       e.lfo = c.createOscillator(); e.lfo.type = 'sine'; e.lfoG = c.createGain(); e.lfoG.gain.value = 0.15; e.lfo.connect(e.lfoG); e.lfoG.connect(e.out.gain);
-      // Propeller- und Windrauschen
-      e.n = c.createBufferSource(); e.n.buffer = this.noiseBuf; e.n.loop = true;
-      e.bp = c.createBiquadFilter(); e.bp.type = 'bandpass'; e.bp.frequency.value = 800; e.bp.Q.value = 0.7;
-      e.ng = c.createGain(); e.ng.gain.value = 0; e.n.connect(e.bp); e.bp.connect(e.ng); e.ng.connect(this.master);
+      // Flugklang: Propeller-Brummen (Blattfrequenz) und Auspuff-Obertöne, kein Windrauschen
+      e.o3 = c.createOscillator(); e.o3.type = 'triangle'; e.g3 = c.createGain(); e.g3.gain.value = 0;
+      e.o3.connect(e.g3); e.g3.connect(e.lp);
+      e.o4 = c.createOscillator(); e.o4.type = 'sawtooth';
+      e.hp = c.createBiquadFilter(); e.hp.type = 'bandpass'; e.hp.frequency.value = 600; e.hp.Q.value = 1.4;
+      e.g4 = c.createGain(); e.g4.gain.value = 0; e.o4.connect(e.hp); e.hp.connect(e.g4); e.g4.connect(this.master);
+      // langsames Schwanken der Drehzahl (lebendiger Reiseflugklang)
+      e.wob = c.createOscillator(); e.wob.type = 'sine'; e.wob.frequency.value = 0.35; e.wobG = c.createGain(); e.wobG.gain.value = 0;
+      e.wob.connect(e.wobG); e.wobG.connect(e.o1.frequency); e.wobG.connect(e.o3.frequency);
+      e.ng = { gain: c.createGain().gain }; // Platzhalter (früheres Windrauschen)
       // Rollgeräusch
       e.r = c.createBufferSource(); e.r.buffer = this.noiseBuf; e.r.loop = true;
       e.rl = c.createBiquadFilter(); e.rl.type = 'lowpass'; e.rl.frequency.value = 350;
       e.rg = c.createGain(); e.rg.gain.value = 0; e.r.connect(e.rl); e.rl.connect(e.rg); e.rg.connect(this.master);
-      [e.o1, e.o2, e.lfo, e.n, e.r].forEach((o) => o.start());
+      [e.o1, e.o2, e.o3, e.o4, e.wob, e.lfo, e.r].forEach((o) => o.start());
       this.engine = e;
     },
     updateEngine(ac) {
@@ -120,13 +126,19 @@
       const lvl = rpm < 30 ? 0 : 0.06 + U.clamp(rpm / 2700, 0, 1) * 0.14;
       e.out.gain.setTargetAtTime(on ? lvl : 0, t, 0.12);
       e.lfoG.gain.setTargetAtTime(on && rpm > 30 ? lvl * 0.5 : 0, t, 0.12);
-      e.bp.frequency.setTargetAtTime(500 + rpm * 0.35 + ac.speed * 8, t, 0.2);
-      e.ng.gain.setTargetAtTime(on ? U.clamp(rpm / 2700, 0, 1) * 0.06 + (ac.onGround ? 0 : ac.speed / 40 * 0.05) : 0, t, 0.2);
+      // im Flug: volleres, gleichmässiges Dröhnen mit Propeller-Brummen
+      const air = !ac.onGround && rpm > 1500 ? 1 : 0, k = U.clamp((rpm - 900) / 1800, 0, 1);
+      e.o3.frequency.setTargetAtTime(f * 2, t, 0.08); e.o4.frequency.setTargetAtTime(f * 3, t, 0.08);
+      e.hp.frequency.setTargetAtTime(380 + rpm * 0.18, t, 0.2);
+      e.g3.gain.setTargetAtTime(on ? 0.12 * k + 0.1 * air : 0, t, 0.3);
+      e.g4.gain.setTargetAtTime(on ? (0.012 * k + 0.014 * air) : 0, t, 0.3);
+      e.wobG.gain.setTargetAtTime(on && rpm > 900 ? f * (0.006 + 0.008 * air) : 0, t, 0.5);
+      if (air) e.lp.frequency.setTargetAtTime(320 + rpm * 0.36, t, 0.3);
       e.rg.gain.setTargetAtTime(BG.settings.get('sfx') && ac.onGround ? U.clamp(ac.speed / 25, 0, 1) * 0.22 : 0, t, 0.1);
     },
     silenceEngine() {
       if (!this.engine) return; const t = this.ctx.currentTime;
-      [this.engine.out.gain, this.engine.ng.gain, this.engine.rg.gain, this.engine.lfoG.gain].forEach((g) => g.setTargetAtTime(0, t, 0.05));
+      [this.engine.out.gain, this.engine.g3.gain, this.engine.g4.gain, this.engine.rg.gain, this.engine.lfoG.gain].forEach((g) => g.setTargetAtTime(0, t, 0.05));
     },
     staticOn(on) {
       if (!this.ctx || !this.buffers.radio_static && !this.noiseBuf) return;
@@ -139,13 +151,20 @@
       }
       this.staticGain.gain.setTargetAtTime(on && BG.settings.get('radioVoice') ? 0.12 : 0, t, 0.05);
     },
+    /** Stimme wählen: Tower weiblich, Pilot männlich (nach bekannten Stimmnamen auf iOS, macOS, Windows, Android) */
     pickVoice(who) {
       const de = this.voices.filter((v) => /^de/i.test(v.lang));
-      if (!de.length) return null;
-      const ch = de.filter((v) => /CH/i.test(v.lang));
-      const pool = ch.length ? ch.concat(de.filter((v) => !/CH/i.test(v.lang))) : de;
-      if (who === 'tower') return pool[0];
-      return pool.length > 1 ? pool[1] : pool[0];
+      if (!de.length) return { voice: null, male: false };
+      const MALE = /(markus|yannick|martin|stefan|conrad|hans|ralf|florian|killian|jonas|eddy|reed|rocko|grandpa|bernd|klaus|männlich|male)/i;
+      const FEMALE = /(anna|petra|helena|katja|hedda|vicki|marlene|sandy|shelley|flo\b|grandma|amala|seraina|leni|ingrid|louisa|google deutsch|weiblich|female)/i;
+      const order = (list) => list.slice().sort((a, b) => (/CH/i.test(b.lang) ? 1 : 0) - (/CH/i.test(a.lang) ? 1 : 0) || (b.localService ? 1 : 0) - (a.localService ? 1 : 0));
+      if (who === 'tower') {
+        const f = order(de.filter((v) => FEMALE.test(v.name) && !MALE.test(v.name)));
+        return { voice: f[0] || order(de.filter((v) => !MALE.test(v.name)))[0] || de[0], male: false };
+      }
+      const m = order(de.filter((v) => MALE.test(v.name)));
+      if (m.length) return { voice: m[0], male: true };
+      return { voice: order(de)[0], male: false }; // keine männliche Stimme vorhanden → tiefer gestimmt
     },
     /** ein Funkspruch – Promise wird erfüllt, wenn er beendet ist */
     speak(text, who) {
@@ -160,9 +179,10 @@
         try {
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'de-CH';
-          const v = this.pickVoice(who); if (v) { u.voice = v; u.lang = v.lang; }
-          u.pitch = who === 'tower' ? 0.82 : 1.18;
-          u.rate = who === 'tower' ? 1.04 : 1.1;
+          const pv = this.pickVoice(who); if (pv.voice) { u.voice = pv.voice; u.lang = pv.voice.lang; }
+          // Tower: weibliche Stimme; Pilot: männliche Stimme (falls keine vorhanden, deutlich tiefer gestimmt)
+          u.pitch = who === 'tower' ? 1.05 : pv.male ? 0.95 : 0.55;
+          u.rate = who === 'tower' ? 1.02 : 1.05;
           u.volume = U.clamp(BG.settings.get('volume') * 1.1, 0, 1);
           u.onend = finish; u.onerror = finish;
           setTimeout(() => { window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }, 260);

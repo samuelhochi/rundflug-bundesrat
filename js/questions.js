@@ -124,10 +124,10 @@
     },
     {
       id: 9, phase: 'final', trigger: 'q9',
-      tower: 'Bundesrat Ignazio Cassis erklärte an der Medienkonferenz vom 13. März 2026: «Im Klartext: Die dynamische Übernahme beschneidet in der Schweiz kein demokratisches Recht.» Trifft diese Aussage zu?',
+      tower: 'Bundesrat Ignazio Cassis erklärte an der Medienkonferenz vom 13. März 2026: «Im Klartext: Die dynamische Übernahme beschneidet in der Schweiz kein demokratisches Recht.» Ist das eine Lüge?',
       answers: [
-        { text: 'Ja.' },
-        { text: 'Nein.', correct: true },
+        { text: 'Ja.', correct: true },
+        { text: 'Nein.' },
       ],
       clearance: 'Korrekt. Piste 30, Landung frei.',
       explanation: 'Die dynamische Übernahme beschneidet in der Schweiz fünf demokratische Rechte: Föderalismus und Subsidiarität (BV Art. 3, 5a, 43a), Gewaltenteilung und Unvereinbarkeit (BV Art. 144), Aufgabenteilung bei auswärtigen Angelegenheiten (BV Art. 184), Vernehmlassung (BV Art. 147) und freie Willensbildung (BV Art. 34).',
