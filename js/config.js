@@ -10,9 +10,11 @@
 
   BG.config = {
     version: '2.3.0',
-    title: '«Bilaterale III» – Rundflug mit Bundesrat',
+    title: '"Bilaterale III" – Rundflug mit Bundesrat',
     callsign: 'HB-TDD',
     callsignSpoken: 'Hotel Bravo Tango Delta Delta',
+    tower: 'LSZK',
+    towerSpoken: 'Lima Sierra Zulu Kilo',
     airfield: 'LSZK Speck-Fehraltorf',
     runwayHeading: 300, // Kompasskurs Piste 30
     fieldElevationFt: 1748,

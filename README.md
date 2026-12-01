@@ -1,4 +1,4 @@
-# «Bilaterale III» – Rundflug mit Bundesrat
+# "Bilaterale III" – Rundflug mit Bundesrat
 
 Politisches Flug- und Wissensspiel für das iPhone (Hochformat). Der Spieler fliegt die Cessna **HB-TDD** eine komplette Platzrunde um das Flugfeld **LSZK Speck-Fehraltorf** und beantwortet neun Funksprüche des Towers zu Bundesverfassung, direkter Demokratie und dynamischer Rechtsübernahme.
 

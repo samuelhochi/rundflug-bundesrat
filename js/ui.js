@@ -180,7 +180,7 @@
       this.answerHandler = onAnswer;
       const r = $('radio');
       r.classList.remove('is-done');
-      $('radio-text').textContent = (cfg.callsign || 'HB-TDD') + ': ' + q.tower;
+      $('radio-text').textContent = (cfg.tower || 'LSZK') + ': ' + q.tower;
       $('radio-phase').textContent = 'Frage ' + q.id + '/9 · ' + cfg.phases[q.phase].label;
       const box = $('answers'); box.innerHTML = '';
       box.classList.toggle('two', answers.length === 2);
@@ -290,7 +290,7 @@
     },
     share() {
       const r = this.lastResult;
-      const text = 'Ich habe die Platzrunde mit der HB-TDD in LSZK gelandet: 9/9 Funksprüche richtig, Antwortzeit ' + U.fmtTime(r ? r.total : 0) + '. «Bilaterale III» – Rundflug mit Bundesrat';
+      const text = 'Ich habe die Platzrunde mit der HB-TDD in LSZK gelandet: 9/9 Funksprüche richtig, Antwortzeit ' + U.fmtTime(r ? r.total : 0) + '. "Bilaterale III" – Rundflug mit Bundesrat';
       const url = window.location.href.split('?')[0].split('#')[0];
       if (navigator.share) { navigator.share({ title: cfg.title, text, url }).catch(() => { /* abgebrochen */ }); return; }
       const done = () => this.toast('Ergebnis in die Zwischenablage kopiert');

@@ -1,4 +1,4 @@
-/* «Bilaterale III» – Rundflug mit Bundesrat
+/* "Bilaterale III" – Rundflug mit Bundesrat
  * util.js – Mathe-, Farb- und Hilfsfunktionen (keine Abhängigkeiten)
  */
 (function () {

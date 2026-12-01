@@ -63,7 +63,7 @@
     },
     {
       id: 4, phase: 'takeoff', trigger: 'lineup',
-      tower: 'Haben Schweizer Sachverständige im Rahmen der Bilateralen III ein formelles Mitentscheidungsrecht bei der Verabschiedung von EU-Rechtsakten?',
+      tower: 'Haben Schweizer Sachverständige im Rahmen der "Bilateralen III" ein formelles Mitentscheidungsrecht bei der Verabschiedung von EU-Rechtsakten?',
       answers: [
         { text: 'Ja.' },
         { text: 'Nein.', correct: true },
@@ -71,11 +71,11 @@
       clearance: 'Korrekt. Piste 30, Start frei. Wind 270 Grad, 5 Knoten.',
       explanation: 'Sachverständige des Bundes wirken über das «Decision Shaping» nur in der Entwurfsphase eines EU-Rechtsakts informell mit. Ein Mitentscheidungsrecht («Decision Making») besteht nicht. Bundesversammlung, Kantone und Gemeinden haben keine formelle Mitwirkung im EU-Gesetzgebungsprozess.',
       category: 'protocol',
-      source: { page: 10, text: 'Bilaterale III, institutionelle Protokolle; BV Art. 144' },
+      source: { page: 10, text: '"Bilaterale III", institutionelle Protokolle; BV Art. 144' },
     },
     {
       id: 5, phase: 'upwind', trigger: 'q5',
-      tower: 'Welche Institution nimmt im Rahmen der Bilateralen III neue EU-Rechtsakte in die Abkommen auf?',
+      tower: 'Welche Institution nimmt im Rahmen der "Bilateralen III" neue EU-Rechtsakte in die Abkommen auf?',
       answers: [
         { text: 'Das Schweizer Stimmvolk.' },
         { text: 'Der Schweizer Nationalrat.' },
@@ -84,7 +84,7 @@
       clearance: 'Korrekt. Steigen Sie weiter und drehen Sie rechts in den Crosswind.',
       explanation: 'Neue EU-Rechtsakte werden durch Beschluss des Gemischten Ausschusses in die Anhänge der Abkommen aufgenommen. Er setzt sich aus Delegierten der Schweiz und der EU zusammen und wird nicht von den Schweizer Bürgern gewählt.',
       category: 'protocol',
-      source: { page: 9, text: 'Bilaterale III, institutionelle Protokolle; BV Art. 184' },
+      source: { page: 9, text: '"Bilaterale III", institutionelle Protokolle; BV Art. 184' },
     },
     {
       id: 6, phase: 'crosswind', trigger: 'q6',
@@ -96,11 +96,11 @@
       clearance: 'Korrekt. Drehen Sie rechts in den Downwind.',
       explanation: 'Das Parlament darf den zu übernehmenden EU-Rechtsakt nicht materiell anpassen, auch nicht bei der Äquivalenzmethode. Es kann ihn nur annehmen oder ablehnen. Eine Ablehnung, auch in einer Volksabstimmung, kann Ausgleichsmassnahmen der EU auslösen.',
       category: 'protocol',
-      source: { page: 8, text: 'Bilaterale III, institutionelle Protokolle; BV Art. 148' },
+      source: { page: 8, text: '"Bilaterale III", institutionelle Protokolle; BV Art. 148' },
     },
     {
       id: 7, phase: 'downwind', trigger: 'q7',
-      tower: 'Stehen die «Bilateralen III» als völkerrechtliche Verträge gemäss bundesgerichtlicher Rechtsprechung über der Schweizer Bundesverfassung?',
+      tower: 'Stehen die "Bilateralen III" als völkerrechtliche Verträge gemäss bundesgerichtlicher Rechtsprechung über der Schweizer Bundesverfassung?',
       answers: [
         { text: 'Ja.', correct: true },
         { text: 'Nein.' },
@@ -112,15 +112,15 @@
     },
     {
       id: 8, phase: 'base', trigger: 'q8',
-      tower: 'Haben die Bundesversammlung und die kantonalen Parlamente in allen Lebensbereichen, welche die Bilateralen III betreffen, noch eine eigene Gesetzgebungskompetenz?',
+      tower: 'Haben die Bundesversammlung und die kantonalen Parlamente in allen Lebensbereichen, welche die "Bilateralen III" betreffen, noch eine eigene Gesetzgebungskompetenz?',
       answers: [
         { text: 'Ja.' },
         { text: 'Nein.', correct: true },
       ],
       clearance: 'Korrekt. Drehen Sie rechts in den Endanflug Piste 30.',
-      explanation: 'In den Bereichen der Bilateralen III werden die Regeln in der EU erlassen und über den Gemischten Ausschuss übernommen. Bundesversammlung und kantonale Parlamente können diese Rechtsakte weder gestalten noch inhaltlich ändern. Eigene Gesetze von Bund, Kantonen und Gemeinden sind nur noch innerhalb dieser Vorgaben möglich; abweichende Regelungen können Ausgleichsmassnahmen der EU auslösen.',
+      explanation: 'In den Bereichen der "Bilateralen III" werden die Regeln in der EU erlassen und über den Gemischten Ausschuss übernommen. Bundesversammlung und kantonale Parlamente können diese Rechtsakte weder gestalten noch inhaltlich ändern. Eigene Gesetze von Bund, Kantonen und Gemeinden sind nur noch innerhalb dieser Vorgaben möglich; abweichende Regelungen können Ausgleichsmassnahmen der EU auslösen.',
       category: 'protocol',
-      source: { page: 7, text: 'Bilaterale III, institutionelle Protokolle; BV Art. 3, 148' },
+      source: { page: 7, text: '"Bilaterale III", institutionelle Protokolle; BV Art. 3, 148' },
     },
     {
       id: 9, phase: 'final', trigger: 'q9',
@@ -166,7 +166,7 @@
       { ref: 'Nachweis 3', text: 'Sie beschneide die Aufgabenteilung nach BV Art. 184 zwischen auswärtigen Angelegenheiten und Gesetzgebungsverfahren.', page: 9 },
       { ref: 'Nachweis 4', text: 'Sie beschneide das Recht der Vernehmlassung nach BV Art. 147.', page: 10 },
       { ref: 'Nachweis 5', text: 'Sie beschneide die freie Willensbildung nach BV Art. 34.', page: 10 },
-      { ref: 'Fazit des Autors', text: 'Die «Bilateralen III» führten nicht zu einer formellen, sondern zu einer materiellen Änderung der Bundesverfassung.', page: 11 },
+      { ref: 'Fazit des Autors', text: 'Die "Bilateralen III" führten nicht zu einer formellen, sondern zu einer materiellen Änderung der Bundesverfassung.', page: 11 },
     ],
   };
 })();

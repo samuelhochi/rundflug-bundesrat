@@ -151,20 +151,35 @@
       }
       this.staticGain.gain.setTargetAtTime(on && BG.settings.get('radioVoice') ? 0.12 : 0, t, 0.05);
     },
-    /** Stimme wählen: Tower weiblich, Pilot männlich (nach bekannten Stimmnamen auf iOS, macOS, Windows, Android) */
-    pickVoice(who) {
-      const de = this.voices.filter((v) => /^de/i.test(v.lang));
-      if (!de.length) return { voice: null, male: false };
-      const MALE = /(markus|yannick|martin|stefan|conrad|hans|ralf|florian|killian|jonas|eddy|reed|rocko|grandpa|bernd|klaus|männlich|male)/i;
-      const FEMALE = /(anna|petra|helena|katja|hedda|vicki|marlene|sandy|shelley|flo\b|grandma|amala|seraina|leni|ingrid|louisa|google deutsch|weiblich|female)/i;
-      const order = (list) => list.slice().sort((a, b) => (/CH/i.test(b.lang) ? 1 : 0) - (/CH/i.test(a.lang) ? 1 : 0) || (b.localService ? 1 : 0) - (a.localService ? 1 : 0));
+    /** Stimme wählen: Tower weiblich, Pilot männlich (bekannte Stimmnamen auf iOS, macOS, Windows, Android) */
+    pickVoice(who, langRe) {
+      try { const v = window.speechSynthesis.getVoices(); if (v && v.length) this.voices = v; } catch (e) { /* ignore */ }
+      const list = this.voices.filter((v) => langRe.test(v.lang));
+      if (!list.length) return { voice: null, male: false };
+      const MALE = ['markus', 'yannick', 'martin', 'stefan', 'conrad', 'killian', 'florian', 'jonas', 'ralf', 'bernd', 'klaus', 'hans',
+        'daniel', 'alex', 'aaron', 'arthur', 'oliver', 'tom', 'fred', 'gordon', 'rishi', 'david', 'mark', 'george', 'guy', 'ryan', 'christopher', 'eric', 'brian',
+        'reed', 'eddy', 'rocko', 'grandpa', 'male', 'männlich'];
+      const FEMALE = ['anna', 'helena', 'petra', 'katja', 'hedda', 'vicki', 'marlene', 'amala', 'seraina', 'leni', 'ingrid', 'louisa', 'google deutsch',
+        'samantha', 'karen', 'moira', 'tessa', 'kate', 'serena', 'martha', 'catherine', 'zira', 'hazel', 'susan', 'libby', 'sonia', 'jenny', 'aria', 'google us english', 'google uk english female',
+        'sandy', 'shelley', 'grandma', 'female', 'weiblich'];
+      const rank = (names, v) => { const n = v.name.toLowerCase(); const i = names.findIndex((k) => n.indexOf(k) >= 0); return i < 0 ? 999 : i; };
+      const pref = (v) => (/CH/i.test(v.lang) ? 0 : 1) + (v.localService ? 0 : 0.5);
       if (who === 'tower') {
-        const f = order(de.filter((v) => FEMALE.test(v.name) && !MALE.test(v.name)));
-        return { voice: f[0] || order(de.filter((v) => !MALE.test(v.name)))[0] || de[0], male: false };
+        const f = list.filter((v) => rank(FEMALE, v) < 999).sort((x, y) => rank(FEMALE, x) - rank(FEMALE, y) || pref(x) - pref(y));
+        return { voice: f[0] || list.find((v) => rank(MALE, v) === 999) || list[0], male: false };
       }
-      const m = order(de.filter((v) => MALE.test(v.name)));
+      const m = list.filter((v) => rank(MALE, v) < 999 && rank(FEMALE, v) === 999).sort((x, y) => rank(MALE, x) - rank(MALE, y) || pref(x) - pref(y));
       if (m.length) return { voice: m[0], male: true };
-      return { voice: order(de)[0], male: false }; // keine männliche Stimme vorhanden → tiefer gestimmt
+      return { voice: list[0], male: false };
+    },
+    /** Text in deutsche und englische Abschnitte zerlegen (Platzrunden-Begriffe und Pistenbezeichnung englisch) */
+    segments(text) {
+      const t = text.replace(/Piste\s*30\b/g, 'Piste [three zero]').replace(/Piste\s*12\b/g, 'Piste [one two]')
+        .replace(/\b(Upwind|Crosswind|Downwind|Base|Final)\b/gi, (m) => '[' + m.toLowerCase() + ']');
+      const out = []; const re = /\[([^\]]+)\]/g; let last = 0, m;
+      while ((m = re.exec(t))) { if (m.index > last) out.push({ en: false, s: t.slice(last, m.index) }); out.push({ en: true, s: m[1] }); last = re.lastIndex; }
+      if (last < t.length) out.push({ en: false, s: t.slice(last) });
+      return out;
     },
     /** ein Funkspruch – Promise wird erfüllt, wenn er beendet ist */
     speak(text, who) {
@@ -177,16 +192,22 @@
         this.speaking = true;
         if (!this.speechOK || !BG.settings.get('radioVoice')) { setTimeout(finish, Math.min(est * 1000 * 0.55, 6000)); return; }
         try {
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'de-CH';
-          const pv = this.pickVoice(who); if (pv.voice) { u.voice = pv.voice; u.lang = pv.voice.lang; }
-          // Tower: weibliche Stimme; Pilot: männliche Stimme (falls keine vorhanden, deutlich tiefer gestimmt)
-          u.pitch = who === 'tower' ? 1.05 : pv.male ? 0.95 : 0.55;
-          u.rate = who === 'tower' ? 1.02 : 1.05;
+          const de = this.pickVoice(who, /^de/i);
+          // englische Fachbegriffe liest die deutsche Stimme in angepasster Lautschrift (keine englische Stimme)
+          const DE_EN = { 'three zero': 'Srie Siero', 'one two': 'Wann Tu', upwind: 'Apwind', crosswind: 'Krosswind', downwind: 'Daunwind', base: 'Beis', final: 'Fainel' };
+          const spoken = this.segments(text).map((sg) => (sg.en ? (DE_EN[sg.s] || sg.s) : sg.s)).join('');
+          const u = new SpeechSynthesisUtterance(spoken);
+          if (de.voice) { u.voice = de.voice; u.lang = de.voice.lang; } else u.lang = 'de-CH';
+          // Tower: weibliche Stimme wie bisher; Pilot: männliche Stimme (ohne männliche Stimme deutlich tiefer gestimmt)
+          u.pitch = who === 'tower' ? 1.05 : de.male ? 0.9 : 0.35;
+          u.rate = who === 'tower' ? 1.02 : 1.0;
           u.volume = U.clamp(BG.settings.get('volume') * 1.1, 0, 1);
-          u.onend = finish; u.onerror = finish;
-          setTimeout(() => { window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }, 260);
-          setTimeout(finish, (est * 1.7 + 2) * 1000); // Sicherheitsnetz (Safari)
+          u.onerror = finish;
+          const utts = [u];
+          if (!utts.length) { setTimeout(finish, 300); return; }
+          utts[utts.length - 1].onend = finish;
+          setTimeout(() => { window.speechSynthesis.cancel(); utts.forEach((u) => window.speechSynthesis.speak(u)); }, 260);
+          setTimeout(finish, (est * 1.8 + 2.5) * 1000); // Sicherheitsnetz (Safari)
         } catch (e) { setTimeout(finish, est * 1000); }
       });
     },

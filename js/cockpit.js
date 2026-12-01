@@ -43,29 +43,42 @@
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
+  /** Propeller aus Cockpitsicht: stehend → langsam drehende Blätter mit Bewegungsunschärfe → halbtransparente Propellerscheibe */
   function drawProp(ctx, L, rpm, ang) {
-    if (rpm < 1) return;
     const M = BG.assets.meta.cockpit;
     const hx = L.X(M.hub[0]), hy = L.Y(M.hub[1]), len = 250 * L.s;
-    ctx.save(); ctx.translate(hx, hy); ctx.lineCap = 'round';
-    if (rpm < 420) {
-      ctx.fillStyle = '#2a2d31';
-      for (let b = 0; b < 2; b++) {
-        ctx.save(); ctx.rotate(ang + b * Math.PI);
-        ctx.beginPath(); ctx.moveTo(-8 * L.s, 0); ctx.lineTo(-13 * L.s, -len * 0.6); ctx.quadraticCurveTo(0, -len * 1.03, 12 * L.s, -len * 0.62); ctx.lineTo(8 * L.s, 0); ctx.fill();
-        ctx.restore();
-      }
+    const blade = (a, alpha) => {
+      ctx.save(); ctx.rotate(a); ctx.globalAlpha = alpha;
+      const w0 = 9 * L.s, w1 = 17 * L.s;
+      const g = ctx.createLinearGradient(-w1, 0, w1, 0); g.addColorStop(0, '#15171a'); g.addColorStop(0.55, '#33373d'); g.addColorStop(1, '#1d2024');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(-w0, 0); ctx.bezierCurveTo(-w1, -len * 0.35, -w1 * 0.9, -len * 0.8, -w0 * 0.7, -len * 0.97);
+      ctx.quadraticCurveTo(0, -len * 1.02, w0 * 0.8, -len * 0.97); ctx.bezierCurveTo(w1, -len * 0.78, w1 * 1.05, -len * 0.35, w0, 0); ctx.closePath(); ctx.fill();
+      // rot-weisse Blattspitze
+      ctx.fillStyle = '#d8302c'; ctx.fillRect(-w0 * 0.85, -len * 0.955, w0 * 1.7, len * 0.035);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-w0 * 0.85, -len * 0.92, w0 * 1.7, len * 0.025);
+      ctx.restore();
+    };
+    ctx.save(); ctx.translate(hx, hy);
+    if (rpm < 120) {
+      // stehender bzw. eben anlaufender Propeller
+      for (let b = 0; b < 2; b++) blade(ang + b * Math.PI, 1);
+    } else if (rpm < 900) {
+      // Anlassen: Blätter mit zunehmender Bewegungsunschärfe
+      const k = U.clamp((rpm - 120) / 780, 0, 1), n = 2 + Math.round(k * 6), spread = 0.06 + k * 0.5;
+      for (let b = 0; b < 2; b++) for (let i = 0; i < n; i++) blade(ang + b * Math.PI - (i / n) * spread, (1 - k * 0.75) * (i === 0 ? 1 : 0.55 * (1 - i / n)));
+      if (k > 0.4) { ctx.globalAlpha = (k - 0.4) * 0.25; ctx.fillStyle = '#e8eef3'; ctx.beginPath(); ctx.arc(0, 0, len, 0, U.TAU); ctx.fill(); }
     } else {
-      // stroboskopischer Unschärfe-Streifen wie in der Illustration
-      const base = -0.42 + Math.sin(ang * 0.013) * 0.25;
-      for (let i = 0; i < 6; i++) {
-        ctx.globalAlpha = 0.16 - i * 0.022;
-        ctx.strokeStyle = '#2f3338'; ctx.lineWidth = (26 - i * 2) * L.s;
-        const a = base + i * 0.06 - Math.PI / 2;
-        ctx.beginPath(); ctx.moveTo(Math.cos(a) * len * 0.25, Math.sin(a) * len * 0.25); ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len); ctx.stroke();
-      }
-      ctx.globalAlpha = 0.07; ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(0, 0, len, Math.PI * 1.08, Math.PI * 1.92); ctx.lineTo(0, 0); ctx.fill();
+      // laufender Motor: helle, halbtransparente Scheibe, schwache «stehende» Blattschatten (Stroboskop-Effekt) und Spitzenkreis
+      const disc = ctx.createRadialGradient(0, 0, len * 0.1, 0, 0, len);
+      disc.addColorStop(0, 'rgba(60,64,70,0.20)'); disc.addColorStop(0.7, 'rgba(90,96,104,0.12)'); disc.addColorStop(1, 'rgba(120,126,134,0.05)');
+      ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(0, 0, len, 0, U.TAU); ctx.fill();
+      const ghost = (ang * 0.011) % U.TAU, gA = U.clamp(0.22 - (rpm - 900) / 9000, 0.06, 0.22);
+      for (let b = 0; b < 2; b++) blade(ghost + b * Math.PI, gA);
+      ctx.globalAlpha = 0.35; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3 * L.s;
+      ctx.beginPath(); ctx.arc(0, 0, len * 0.94, 0, U.TAU); ctx.stroke();
+      ctx.globalAlpha = 0.18; ctx.strokeStyle = '#d8302c'; ctx.lineWidth = 4 * L.s;
+      ctx.beginPath(); ctx.arc(0, 0, len * 0.975, 0, U.TAU); ctx.stroke();
     }
     ctx.restore(); ctx.globalAlpha = 1;
   }

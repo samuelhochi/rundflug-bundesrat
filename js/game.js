@@ -167,7 +167,7 @@
       tl.at(4.3, () => {
         ac.targetRpm = 950;
         BG.settings.vibrate([20, 40, 20]);
-        if (BG.scene.exhaust) BG.scene.exhaust();
+        // kein Rauch beim Motorstart
       });
       tl.at(7.0, () => this.cam.setMode('chase', 2.0, ac));
       tl.at(9.0, () => this.setStep('q3'));
@@ -178,7 +178,7 @@
       const run = this.runId;
       this.radioQueue = this.radioQueue.then(() => {
         if (run !== this.runId) return null;
-        BG.ui.radioMini(label || (who === 'tower' ? 'Tower LSZK' : 'Pilot HB-TDD'), text.split(BG.config.callsignSpoken + '.').join(BG.config.callsign + ':'), null, who);
+        BG.ui.radioMini(label || (who === 'tower' ? 'Tower LSZK' : 'Pilot HB-TDD'), text.split(BG.config.callsignSpoken + '.').join(BG.config.callsign + ':').split(BG.config.towerSpoken + '.').join(BG.config.tower + ':'), null, who);
         return BG.audio.speak(text, who).then(() => BG.ui.radioMini(null));
       });
       return this.radioQueue;
@@ -197,7 +197,7 @@
         BG.ui.showQuestion(q, this.answers, (idx) => this.answer(idx));
         BG.ui.setProgress(i + 1);
         BG.settings.vibrate(15);
-        return BG.audio.speak(cfg.callsignSpoken + '. ' + q.tower, 'tower').then(() => {
+        return BG.audio.speak(cfg.towerSpoken + '. ' + q.tower, 'tower').then(() => {
           if (run !== this.runId || this.qIdx !== i || S.state.radio !== 'tower') return;
           this.timeLeft = q.timeLimit || cfg.timeLimit; this.timerOn = true; this.countdownStart = this.time; this.lastTick = Math.ceil(this.timeLeft);
           S.set({ radio: 'waiting' });
@@ -225,7 +225,7 @@
           BG.ui.hideQuestion();
           S.set({ radio: 'idle', autopilot: false });
           this.radioSay('pilot', readback);
-          this.radioSay('tower', cfg.callsignSpoken + '. ' + q.clearance);
+          this.radioSay('tower', cfg.towerSpoken + '. ' + q.clearance);
           this.onCorrect(q);
         });
       } else {
