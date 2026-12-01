@@ -1,0 +1,16 @@
+{
+  "name": "«Bilaterale III» – Rundflug mit Bundesrat",
+  "short_name": "Rundflug B3",
+  "description": "Politisches Flug- und Wissensspiel rund um das Flugfeld LSZK.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#2f8fe6",
+  "theme_color": "#2f8fe6",
+  "lang": "de-CH",
+  "icons": [
+    { "src": "assets/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

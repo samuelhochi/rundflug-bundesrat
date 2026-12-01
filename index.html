@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2f8fe6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rundflug B3">
+  <meta name="description" content="«Bilaterale III» – Rundflug mit Bundesrat: Politisches Flug- und Wissensspiel. Fliege die HB-TDD um das Flugfeld LSZK Speck-Fehraltorf.">
+  <title>«Bilaterale III» – Rundflug mit Bundesrat</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/images/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/images/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="loading">
+<div id="app">
+  <canvas id="game-canvas" aria-label="Spielansicht"></canvas>
+  <canvas id="overlay-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" aria-live="polite">
+    <div class="hud-top" id="hud-topbox">
+      <div class="hud-card phase-card">
+        <div class="hud-row1">
+          <span class="hud-q" id="hud-q">Frage 1/9</span>
+          <button class="icon-btn small" id="btn-quit" aria-label="Rundflug beenden"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="hud-phase" id="hud-phase">Tanken &amp; Einsteigen</div>
+        <div class="dots" id="hud-dots"></div>
+        <div class="hud-data">
+          <span><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8l5-5 5 5"/></svg><b id="hud-alt">0 m</b></span>
+          <span><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1116 0M12 16l4-5"/></svg><b id="hud-spd">0 km/h</b></span>
+          <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 6l2 6h-4z"/></svg><b id="hud-hdg">120°</b></span>
+        </div>
+      </div>
+      <div class="hud-card map-card">
+        <canvas id="minimap" aria-label="Übersichtskarte der Platzrunde"></canvas>
+        <span class="map-label">LSZK</span>
+      </div>
+    </div>
+    <div id="nav-hint" class="nav-hint">
+      <div class="nav-arrow-wrap"><svg id="nav-arrow" viewBox="0 0 40 40"><path d="M20 4l11 15h-7v15h-8V19H9z"/></svg></div>
+      <div class="nav-text"><b id="nav-title">Wegpunkt</b><span id="nav-sub"></span></div>
+      <div class="nav-dir" id="nav-dir">Geradeaus</div>
+    </div>
+    <div id="warn-banner" class="warn-banner" role="alert"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5" stroke="#fff"/></svg><span id="warn-text"></span></div>
+    <div id="progress-pill" class="progress-pill"><span id="progress-label">Betankung</span><div class="bar"><div id="progress-fill"></div></div></div>
+    <div id="radio-mini" class="radio-mini"><span class="who" id="radio-mini-who">Tower LSZK</span><span class="msg" id="radio-mini-text"></span></div>
+  </div>
+
+  <!-- ============ Steuerung ============ -->
+  <div id="controls" class="controls">
+    <button id="btn-left" class="steer left" aria-label="Nach links steuern"><svg viewBox="0 0 48 48"><path d="M30 10L16 24l14 14"/></svg></button>
+    <div class="ctrl-center"><span class="ap-dot"></span><span id="ctrl-hint">Steuerung folgt</span></div>
+    <button id="btn-right" class="steer right" aria-label="Nach rechts steuern"><svg viewBox="0 0 48 48"><path d="M18 10l14 14-14 14"/></svg></button>
+  </div>
+
+  <!-- ============ Funkfenster ============ -->
+  <div id="radio" class="radio" role="dialog" aria-label="Funkspruch">
+    <div class="radio-head">
+      <div class="badge tower"><svg viewBox="0 0 24 24"><path d="M9 21l1.5-9h3L15 21M7 12h10l-1-4H8zM10 8V5h4v3M12 2v3"/></svg>Tower LSZK</div>
+      <div class="radio-phase" id="radio-phase"></div>
+      <div class="timer"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" class="track"/><circle cx="20" cy="20" r="18" class="ring" id="timer-ring"/></svg><span id="timer-num">20</span></div>
+    </div>
+    <div class="radio-text" id="radio-text"></div>
+    <div class="timer-row"><div class="timer-bar"><div id="timer-fill"></div></div><span id="timer-state">Tower spricht …</span></div>
+    <div class="pilot-label"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span><b>Pilot HB-TDD</b> · «HB-TDD.»</span></div>
+    <div id="answers" class="answers"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- ============ Hauptmenü ============ -->
+  <section id="screen-menu" class="screen menu">
+    <div class="menu-bg"><img src="assets/images/start.jpg" alt=""><div class="clouds"><i></i><i></i><i></i></div></div>
+    <button class="icon-btn sound-btn" id="btn-sound" aria-label="Ton ausschalten"><svg viewBox="0 0 24 24" class="on"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><svg viewBox="0 0 24 24" class="off"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg><span id="sound-label">Ton ein</span></button>
+    <div class="menu-title">
+      <div class="kicker">HB-TDD · LSZK Speck-Fehraltorf</div>
+      <h1><span>«Bilaterale III»</span><small>Rundflug mit Bundesrat</small></h1>
+      <p class="tagline">«Neun Funksprüche. Eine Platzrunde. Schaffst du die Landung?»</p>
+    </div>
+    <div class="menu-panel">
+      <button class="btn btn-primary btn-xl" id="btn-start"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3 6H8l-3 4H3l2-4z"/></svg>Rundflug starten</button>
+      <div class="menu-grid">
+        <button class="btn btn-tile" data-page="howto"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.5"/></svg>Spielanleitung</button>
+        <button class="btn btn-tile" data-page="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Flugstatistik</button>
+        <button class="btn btn-tile" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Einstellungen</button>
+        <button class="btn btn-tile" data-page="sources"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg>Quellen</button>
+        <button class="btn btn-tile" data-page="credits"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg>Credits / Info</button>
+        <button class="btn btn-tile accent" id="btn-hw"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Heimat und Werte</button>
+      </div>
+      <p class="disclaimer">Politisches Wissensspiel auf Grundlage eines Schreibens an den Bundesrat. Keine offizielle Anwendung des Bundesrates oder des Flugfeldes LSZK. Kein Flugsimulator für reale Flüge.</p>
+    </div>
+  </section>
+
+  <!-- ============ Spielanleitung ============ -->
+  <section id="screen-howto" class="screen page">
+    <header class="page-head"><button class="icon-btn" data-back aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Spielanleitung</h2></header>
+    <div class="page-body">
+      <div class="hero-img"><img src="assets/images/fueling.jpg" alt=""></div>
+      <div class="card">
+        <h3>Deine Mission</h3>
+        <p>Du bist Pilot der Cessna <b>HB-TDD</b> und fliegst eine komplette Platzrunde um das Flugfeld <b>Speck-Fehraltorf (LSZK)</b> – von der Tankstelle über die Piste 30 bis zurück aufs Vorfeld. Dauer: etwa sieben Minuten.</p>
+      </div>
+      <ol class="steps">
+        <li><b>Funksprüche beantworten.</b> Der Tower LSZK stellt dir neun Fragen zu Bundesverfassung, Demokratie und dynamischer Rechtsübernahme. Nach der Frage hast du <b>20 Sekunden</b> Zeit.</li>
+        <li><b>Seitlich steuern.</b> Halte die Pfeiltasten <b>◀ ▶</b> unten links und rechts gedrückt, um zu kurven – am Boden beim Rollen und in der Luft. Loslassen stabilisiert das Flugzeug.</li>
+        <li><b>Dem Pfeil folgen.</b> Der Richtungspfeil oben, die Karte und der gelbe Wegpunkt zeigen dir den Weg. Am Boden führt dich die gelbe Linie zur Piste 30.</li>
+        <li><b>Alles andere macht die HB-TDD.</b> Leistung, Geschwindigkeit, Steig- und Sinkflug, Landeklappen, Abheben und Aufsetzen laufen automatisch. Während eines Funkspruchs hält der Autopilot den Kurs.</li>
+      </ol>
+      <div class="card warn">
+        <h3>Achtung</h3>
+        <p>Eine falsche Antwort, eine Zeitüberschreitung oder das dauerhafte Verlassen der Platzrunde beendet den Rundflug. Keine Sorge: Es gibt nur eine cartoonartige Staubwolke.</p>
+      </div>
+      <div class="card">
+        <h3>Die Platzrunde</h3>
+        <div class="pattern-list">
+          <span>Bodenphase ~2 Min.</span><span>Take-off &amp; Upwind</span><span>Crosswind</span><span>Downwind</span><span>Base</span><span>Final</span><span>Landung Piste 30</span>
+        </div>
+        <p class="muted small">Vereinfachte Spielsimulation – keine Navigationshilfe für reale Flüge.</p>
+      </div>
+      <div class="card"><h3>Tastatur</h3><p class="muted">← / → oder A / D zum Steuern, 1 / 2 / 3 zum Antworten.</p></div>
+      <button class="btn btn-primary" onclick="BG.ui.startGame()">Los geht's</button>
+    </div>
+  </section>
+
+  <!-- ============ Statistik ============ -->
+  <section id="screen-stats" class="screen page">
+    <header class="page-head"><button class="icon-btn" data-back aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Flugstatistik</h2></header>
+    <div class="page-body"><div class="hero-img short"><img src="assets/images/apron.jpg" alt=""></div><div id="stats-body"></div></div>
+  </section>
+
+  <!-- ============ Einstellungen ============ -->
+  <section id="screen-settings" class="screen page">
+    <header class="page-head"><button class="icon-btn" data-back aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Einstellungen</h2></header>
+    <div class="page-body"><div id="settings-body"></div><p class="muted small center">Einstellungen werden lokal auf diesem Gerät gespeichert.</p></div>
+  </section>
+
+  <!-- ============ Quellen ============ -->
+  <section id="screen-sources" class="screen page">
+    <header class="page-head"><button class="icon-btn" data-back aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Quellen</h2></header>
+    <div class="page-body">
+      <div class="card doc-card">
+        <div class="doc-icon">PDF</div>
+        <div><h3 id="doc-title"></h3><p class="muted" id="doc-meta"></p></div>
+        <button class="btn btn-primary" data-open-doc>Schreiben lesen</button>
+      </div>
+      <div class="card note">
+        <h3>Einordnung</h3>
+        <p>Dieses Spiel ist ein <b>politisches Wissensspiel</b> auf Grundlage des oben genannten Schreibens. Die Fragen unterscheiden zwischen dem <b>Wortlaut der Bundesverfassung</b>, dem <b>Inhalt der institutionellen Protokolle</b> (so wie im Schreiben dargestellt), <b>Zitaten politischer Vertreter</b> und den <b>politischen und juristischen Schlussfolgerungen des Autors</b>.</p>
+        <p>Die Schlussfolgerungen des Autors sind seine persönliche Würdigung und <b>keine rechtskräftig festgestellten Tatsachen</b>. Andere Fachleute und der Bundesrat kommen zu anderen Einschätzungen.</p>
+        <p class="muted small">Hinweis: In Version 1.7 des Schreibens sind die Kapitel «Demokratisches Recht der Schweiz» und «Dynamische Rechtsübernahme anhand des IP-MRA» nicht mehr enthalten (Verweis auf S. 7). Angaben zu IP-MRA Art. 4 und 5 stammen aus der Vorgängerversion 1.6.</p>
+      </div>
+      <div id="sources-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ Credits ============ -->
+  <section id="screen-credits" class="screen page">
+    <header class="page-head"><button class="icon-btn" data-back aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Credits &amp; Info</h2></header>
+    <div class="page-body">
+      <div class="hero-img"><img src="assets/images/flight.jpg" alt=""></div>
+      <div class="card center">
+        <h3 class="game-name">«Bilaterale III» – Rundflug mit Bundesrat</h3>
+        <p class="muted" id="cr-version"></p>
+        <p>Ein unabhängiges, politisches Videospiel: Fliege die Cessna HB-TDD um das Flugfeld LSZK und beantworte neun Funksprüche zu Bundesverfassung, direkter Demokratie und dynamischer Rechtsübernahme.</p>
+      </div>
+      <dl class="credits">
+        <dt>Herausgeber</dt><dd id="cr-publisher"></dd>
+        <dt>Konzept und Idee</dt><dd id="cr-concept"></dd>
+        <dt>Softwareentwicklung</dt><dd id="cr-software"></dd>
+        <dt>KI-generierte Illustrationen</dt><dd id="cr-illu"></dd>
+        <dt>Quellen und Grundlagen</dt><dd>Schreiben «Bundesrat, Sie lüüged mich aa!» (V1.7, 01.09.2026); Bundesverfassung der Schweizerischen Eidgenossenschaft vom 18. April 1999. Siehe Quellenseite.</dd>
+        <dt>Politische Einordnung</dt><dd>Das Spiel gibt die Sicht des Autors des Schreibens wieder und kennzeichnet sie als solche. Es ist keine neutrale Abstimmungsinformation.</dd>
+        <dt>Urheberrechtliche Hinweise</dt><dd>Spielgrafik, Programmcode und Klänge wurden eigens für dieses Spiel erstellt. Der visuelle Stil ist von warmen Kinder-Cartoons inspiriert; es werden keine Figuren aus fremden Werken verwendet. Zitate dienen der Quellenangabe.</dd>
+        <dt>Rechtliche Hinweise</dt><dd>Unabhängiges Spiel. Kein offizieller Flugsimulator und keine Anwendung des Flugfeldes LSZK, der Fluggruppe oder des Schweizerischen Bundesrates. Die Platzrunde ist vereinfacht und nicht für die reale Flugnavigation geeignet. Funksprüche sind fiktiv.</dd>
+      </dl>
+      <a class="btn btn-primary" data-hw target="_blank" rel="noopener">Heimat und Werte – www.heimat-werte.ch</a>
+    </div>
+  </section>
+
+  <!-- ============ Fragen-Übersicht ============ -->
+  <section id="screen-review" class="screen page">
+    <header class="page-head"><button class="icon-btn" data-back aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Fragen &amp; Antworten</h2></header>
+    <div class="page-body"><div id="review-body"></div><button class="btn btn-ghost" data-open-doc>Schreiben an den Bundesrat lesen</button></div>
+  </section>
+
+  <!-- ============ Game Over ============ -->
+  <section id="screen-gameover" class="screen overlay">
+    <div class="sheet">
+      <div class="result-icon ko"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+      <h2>Rundflug abgebrochen!</h2>
+      <p class="reason" id="go-reason"></p>
+      <div class="kv"><div><span>Erreichte Flugphase</span><b id="go-phase"></b></div><div><span>Richtig beantwortet</span><b id="go-correct"></b></div></div>
+      <div id="go-question" class="go-q">
+        <span class="chip" id="go-cat"></span>
+        <p class="q" id="go-q"></p>
+        <div class="ans ko"><span>Deine Antwort</span><b id="go-chosen"></b></div>
+        <div class="ans ok"><span>Richtige Antwort</span><b id="go-right"></b></div>
+        <p class="expl" id="go-expl"></p>
+        <p class="src">Quelle: <span id="go-src"></span></p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="go-restart">Erneut starten</button>
+        <button class="btn btn-ghost" id="go-source">Quelle lesen</button>
+        <button class="btn btn-ghost" id="go-menu">Zurück zum Hauptmenü</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Landung erfolgreich ============ -->
+  <section id="screen-success" class="screen overlay success">
+    <div id="confetti" class="confetti"></div>
+    <div class="sheet">
+      <div class="result-icon ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>
+      <h2>Landung erfolgreich!</h2>
+      <p class="reason">Neun Funksprüche richtig beantwortet. Platzrunde abgeschlossen.</p>
+      <p class="new-best" id="ok-newbest">★ Neue persönliche Bestzeit!</p>
+      <div class="stat-grid">
+        <div class="stat"><span>Richtige Antworten</span><b id="ok-correct">9/9</b></div>
+        <div class="stat"><span>Gesamte Antwortzeit</span><b id="ok-total"></b></div>
+        <div class="stat"><span>Ø Antwortzeit</span><b id="ok-avg"></b></div>
+        <div class="stat"><span>Persönliche Bestzeit</span><b id="ok-best"></b></div>
+        <div class="stat"><span>Bisherige Rundflüge</span><b id="ok-runs"></b></div>
+        <div class="stat"><span>Erfolgreiche Landungen</span><b id="ok-landings"></b></div>
+      </div>
+      <p class="muted small center">Flugzeit gesamt: <b id="ok-flight"></b></p>
+      <div class="actions">
+        <button class="btn btn-primary" id="ok-restart">Erneut fliegen</button>
+        <button class="btn btn-ghost" id="ok-review">Fragen und Antworten ansehen</button>
+        <button class="btn btn-ghost" id="ok-letter">Schreiben an den Bundesrat lesen</button>
+        <button class="btn btn-ghost" id="ok-share">Ergebnis teilen</button>
+        <button class="btn btn-link" id="ok-menu">Zum Hauptmenü</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Beenden bestätigen -->
+  <div id="quit-confirm" class="modal" hidden>
+    <div class="modal-card"><h3>Rundflug beenden?</h3><p class="muted">Der aktuelle Flug wird abgebrochen.</p>
+      <div class="row"><button class="btn btn-ghost" id="quit-no">Weiterfliegen</button><button class="btn btn-primary danger" id="quit-yes">Beenden</button></div></div>
+  </div>
+
+  <!-- Laden -->
+  <div id="loading" class="loading">
+    <div class="load-inner"><div class="load-plane"><svg viewBox="0 0 64 32"><path d="M4 18l40-4 10-6 6 2-6 8 4 6h-4l-6-4-44 2z" fill="#fff" stroke="#d8302c" stroke-width="2"/></svg></div>
+      <b>«Bilaterale III»</b><span>Rundflug mit Bundesrat</span><div class="load-bar"><div id="load-fill"></div></div></div>
+  </div>
+  <div id="fatal" class="fatal" hidden><p></p><button class="btn btn-primary" onclick="location.reload()">Neu laden</button></div>
+  <div class="rotate-hint"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg><span>Bitte das iPhone im Hochformat halten</span></div>
+</div>
+
+<!-- 3D-Grafik: Three.js r128 (MIT-Lizenz), kostenlos über cdnjs, Ersatzquelle jsDelivr -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
+<script src="js/util.js"></script>
+<script src="js/config.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/statistics.js"></script>
+<script src="js/state.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/world.js"></script>
+<script src="js/aircraft.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/cockpit.js"></script>
+<script src="js/minimap.js"></script>
+<script src="js/animation.js"></script>
+<script src="js/scene2d.js"></script>
+<script src="js/hbtdd.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
