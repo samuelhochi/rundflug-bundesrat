@@ -149,7 +149,7 @@
         const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2000; bp.Q.value = 0.6;
         s.connect(bp); bp.connect(this.staticGain); s.start(); this.staticSrc = s;
       }
-      this.staticGain.gain.setTargetAtTime(on && BG.settings.get('radioVoice') ? 0.12 : 0, t, 0.05);
+      this.staticGain.gain.setTargetAtTime(on && BG.settings.get('radioVoice') ? 0.084 : 0, t, 0.05); // Funkrauschen (−30 %)
     },
     /** Stimme wählen: Tower weiblich, Pilot männlich (bekannte Stimmnamen auf iOS, macOS, Windows, Android) */
     pickVoice(who, langRe) {
@@ -187,7 +187,7 @@
       return new Promise((resolve) => {
         let done = false;
         const finish = () => { if (done) return; done = true; this.staticOn(false); this.play('radio_click', 0.6); this.speaking = false; resolve(); };
-        this.play('radio_squelch', 0.55);
+        this.play('radio_squelch', 0.385); // Rauschstoss beim Senden (−30 %)
         this.staticOn(true);
         this.speaking = true;
         if (!this.speechOK || !BG.settings.get('radioVoice')) { setTimeout(finish, Math.min(est * 1000 * 0.55, 6000)); return; }
