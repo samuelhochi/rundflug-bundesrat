@@ -83,15 +83,15 @@
 
   <!-- ============ Hauptmenü ============ -->
   <section id="screen-menu" class="screen menu">
-    <div class="menu-bg"><img src="assets/images/start.jpg" alt=""><div class="clouds"><i></i><i></i><i></i></div></div>
+    <div class="menu-bg"><img src="assets/images/menu_bg.jpg" alt=""></div>
     <button class="icon-btn sound-btn" id="btn-sound" aria-label="Ton ausschalten"><svg viewBox="0 0 24 24" class="on"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><svg viewBox="0 0 24 24" class="off"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg><span id="sound-label">Ton ein</span></button>
-    <div class="menu-title">
+    <div class="menu-title sr-only">
       <div class="kicker">HB-TDD · LSZK Speck-Fehraltorf</div>
       <h1><span>"Bilaterale III"</span><small>Rundflug mit Bundesrat</small></h1>
       <p class="tagline">«Neun Funksprüche. Eine Platzrunde. Schaffst du die Landung?»</p>
     </div>
     <div class="menu-panel">
-      <button class="btn btn-primary btn-xl" id="btn-start"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-3 6H8l-3 4H3l2-4z"/></svg>Rundflug starten</button>
+      <button class="btn btn-primary btn-xl" id="btn-start">Rundflug starten</button>
       <div class="menu-grid">
         <button class="btn btn-tile" data-page="howto"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.5"/></svg>Spielanleitung</button>
         <button class="btn btn-tile" data-page="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Flugstatistik</button>
@@ -255,7 +255,7 @@
 
   <!-- Laden -->
   <div id="loading" class="loading">
-    <div class="load-inner"><div class="load-plane"><svg viewBox="0 0 64 32"><path d="M4 18l40-4 10-6 6 2-6 8 4 6h-4l-6-4-44 2z" fill="#fff" stroke="#d8302c" stroke-width="2"/></svg></div>
+    <div class="load-inner">
       <b>"Bilaterale III"</b><span>Rundflug mit Bundesrat</span><div class="load-bar"><div id="load-fill"></div></div></div>
   </div>
   <div id="fatal" class="fatal" hidden><p></p><button class="btn btn-primary" onclick="location.reload()">Neu laden</button></div>

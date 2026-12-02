@@ -206,7 +206,7 @@
       });
     },
     answer(idx) {
-      if (S.state.radio !== 'tower' && S.state.radio !== 'waiting') return;
+      if (S.state.radio !== 'waiting') return; // Antworten erst, wenn die Frage fertig gesprochen ist
       const q = this.q, a = this.answers[idx];
       const secs = this.timerOn ? (q.timeLimit || cfg.timeLimit) - this.timeLeft : 0;
       this.timerOn = false;

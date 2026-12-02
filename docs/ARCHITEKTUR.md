@@ -8,7 +8,7 @@ index.html ──► vendor/three.min.js, js/*.js  (Spiel, BG.*)
                   ├─ bridge/legacy.ts   hängt sich an BG.stats (startRun, recordAnswer, finishRun) und BG.game.toMenu
                   ├─ db/ (Dexie)        IndexedDB: flights, answers, meta; Migration, Sicherung
                   ├─ stats/compute.ts   reine Berechnungsfunktionen (getestet)
-                  ├─ components/        TabBar, StatsView, SettingsExtra, InstallHint, UpdateBanner
+                  ├─ components/        StatsView, SettingsExtra, InstallHint, UpdateBanner
                   ├─ pwa/register.ts    Service-Worker-Registrierung, Update-Erkennung
                   └─ theme.ts           Hell/Dunkel
 sw.js  ◄── source/scripts/build-sw.mjs  (Precache-Liste + Inhalts-Hash)

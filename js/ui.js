@@ -186,7 +186,7 @@
       box.classList.toggle('two', answers.length === 2);
       answers.forEach((a, i) => {
         const b = document.createElement('button');
-        b.className = 'answer'; b.type = 'button';
+        b.className = 'answer is-waiting'; b.type = 'button'; b.disabled = true; // erst nach dem Funkspruch wählbar
         b.innerHTML = '<span class="key">' + 'ABC'[i] + '</span><span class="txt">' + esc(a.text) + '</span>';
         b.addEventListener('click', () => this.pressAnswer(i));
         box.appendChild(b);
@@ -204,6 +204,7 @@
     },
     radioSpeaking(on) {
       $('radio').classList.toggle('is-speaking', on);
+      if (!on) [...$('answers').children].forEach((b) => { if (b.classList.contains('is-waiting')) { b.classList.remove('is-waiting'); b.disabled = false; } });
       $('timer-state').textContent = on ? 'Tower spricht …' : 'Antworten!';
     },
     timer(left, limit) {
@@ -217,7 +218,7 @@
     markAnswer(idx, ok, correctIdx) {
       const btns = [...$('answers').children];
       btns.forEach((b, i) => {
-        b.disabled = true; b.classList.add('is-disabled');
+        b.disabled = true; b.classList.remove('is-waiting'); b.classList.add('is-disabled');
         if (i === idx) b.classList.add(ok ? 'is-success' : 'is-error');
         if (!ok && i === correctIdx) b.classList.add('is-correct');
       });

@@ -8,7 +8,7 @@
 5. Oben rechts im Flug (✕) kannst du den Rundflug jederzeit beenden.
 
 ## Navigation
-Die Leiste unten führt zu **Start**, **Anleitung**, **Statistik**, **Optionen** und **Info**. Während des Flugs ist sie ausgeblendet.
+Alle Bereiche erreichst du über das Hauptmenü; mit ‹ oben links kehrst du zurück.
 
 ## Statistik
 - **Übersicht:** Rundflüge, Landungen, Erfolgsquote, Trefferquote, Ø Antwortzeit, Bestzeit, aktuelle Landeserie und Rekord, Verlauf der Antwortzeit, Abbruchgründe und -phasen.

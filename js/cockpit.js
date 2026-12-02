@@ -13,7 +13,7 @@
   function layout(W, H, gsTarget, dt) {
     if (state.gsY == null) state.gsY = gsTarget;
     state.gsY = U.approach(state.gsY, gsTarget, 5, dt);
-    const s = U.clamp(Math.max(W * 1.04 / 480, state.gsY / 290), 0.6, W * 1.25 / 480);
+    const s = U.clamp(Math.max(W * 1.04 / 480, state.gsY / 474), 0.6, W * 1.25 / 480);
     const M = BG.assets.meta.cockpit;
     const top = state.gsY - M.glare * s;
     const x0 = (W - 480 * s) / 2;
