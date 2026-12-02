@@ -1,0 +1,102 @@
+@tailwind components;
+@tailwind utilities;
+
+/* =====================================================================
+   App-Hülle – iOS-nahe Bedienelemente (Liquid-Glass-inspiriert)
+   Ergänzt css/style.css des Spiels. Klassen mit Präfix «app-».
+   ===================================================================== */
+
+:root { --tabbar-h: 58px; --glass: rgba(255, 255, 255, .72); --glass-line: rgba(255, 255, 255, .65); --glass-shadow: 0 8px 30px rgba(15, 35, 60, .18); --focus: #1f6fe0; }
+
+/* ---------- Untere Navigationsleiste ---------- */
+.app-glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+.app-tabbar {
+  position: absolute; z-index: 40;
+  left: calc(var(--sal) + 10px); right: calc(var(--sar) + 10px); bottom: calc(var(--sab) + 8px);
+  height: var(--tabbar-h); border-radius: 26px;
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; padding: 4px;
+  animation: app-rise .32s cubic-bezier(.2, .8, .2, 1);
+}
+.app-tab {
+  appearance: none; border: 0; background: transparent; color: var(--ink-2); font: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 44px; min-height: 44px; border-radius: 20px; cursor: pointer;
+  font-size: 10px; font-weight: 700; letter-spacing: -.15px; transition: color .2s, background .2s, transform .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.app-tab:active { transform: scale(.94); }
+.app-tab.is-active { color: var(--blue); background: rgba(31, 79, 163, .11); }
+
+/* Platz für die Leiste schaffen */
+body[data-tabbar] .page-body { padding-bottom: calc(var(--sab) + var(--tabbar-h) + 30px); }
+body[data-tabbar] .menu-panel { padding-bottom: calc(var(--sab) + var(--tabbar-h) + 18px); }
+body[data-tabbar] .toast { bottom: calc(var(--sab) + var(--tabbar-h) + 22px); }
+
+/* ---------- Hinweise ---------- */
+.app-install, .app-update {
+  position: absolute; z-index: 41; left: calc(var(--sal) + 12px); right: calc(var(--sar) + 12px);
+  border-radius: 20px; padding: 12px 14px; color: var(--ink); animation: app-rise .3s ease;
+}
+.app-install { top: calc(var(--sat) + 12px); right: auto; max-width: calc(100% - 150px - var(--sal) - var(--sar)); padding: 0; border-radius: 22px; }
+.app-install.is-open { right: calc(var(--sar) + 12px); max-width: none; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.app-install-pill { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; font-size: 13px; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.app-update { top: calc(var(--sat) + 10px); display: flex; align-items: center; gap: 10px; }
+.app-icon-btn { appearance: none; border: 0; background: rgba(0, 0, 0, .06); color: inherit; width: 44px; height: 44px; margin: -10px -8px -10px 0; border-radius: 22px; display: grid; place-items: center; cursor: pointer; }
+.app-pill { appearance: none; border: 0; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--blue); color: #fff; font: inherit; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+/* ---------- Karten, Zeilen, Segmente ---------- */
+.app-card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; color: var(--ink); }
+.app-muted { color: var(--muted); }
+.app-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); }
+.app-seg-btn { appearance: none; border: 0; min-height: 44px; border-radius: 12px; background: transparent; color: var(--ink-2); font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; transition: background .2s, color .2s; }
+.app-seg-btn.is-active { background: var(--blue); color: #fff; box-shadow: 0 3px 0 var(--blue-d); }
+.app-row { appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; text-align: left; transition: transform .12s; }
+.app-row:active { transform: scale(.985); }
+.app-row:disabled { opacity: .5; cursor: default; }
+.app-row.is-danger { color: var(--red); }
+.app-row-icon { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: rgba(31, 79, 163, .1); color: var(--blue); }
+.app-row.is-danger .app-row-icon { background: rgba(216, 48, 44, .1); color: var(--red); }
+.app-bar { display: block; height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.app-bar i { display: block; height: 100%; border-radius: 6px; transition: width .5s ease; }
+.app-q summary { list-style: none; cursor: pointer; min-height: 44px; }
+.app-q summary::-webkit-details-marker { display: none; }
+.app-qn { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 900; display: grid; place-items: center; }
+
+@keyframes app-rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Barrierefreiheit ---------- */
+:where(button, a, input, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* =====================================================================
+   Dunkelmodus – nur Menüs und Seiten; HUD und Flugszene bleiben unverändert
+   ===================================================================== */
+[data-theme="dark"] { --glass: rgba(28, 34, 44, .72); --glass-line: rgba(255, 255, 255, .1); --glass-shadow: 0 8px 30px rgba(0, 0, 0, .45); --focus: #7fb2ff; }
+[data-theme="dark"] .page,
+[data-theme="dark"] #app-shell,
+[data-theme="dark"] .modal {
+  --cream: #0f151d; --cream-2: #141c26; --card: #1b2430; --line: #2b3747;
+  --ink: #eef2f7; --ink-2: #c3cdda; --muted: #93a0b1; --blue: #5b9bff; --blue-d: #2f6bd0; --green-d: #6ccf7a; --red: #ff6b63;
+}
+[data-theme="dark"] .page { background: var(--cream); color: var(--ink); }
+[data-theme="dark"] .app-tab { color: #c3cdda; }
+[data-theme="dark"] .app-tab.is-active { color: #8db8ff; background: rgba(91, 155, 255, .16); }
+[data-theme="dark"] .app-icon-btn { background: rgba(255, 255, 255, .08); }
+[data-theme="dark"] :is(.page-head .icon-btn, .steps li, .stat, .runs li, .set-row, .seg, .src-item, .credits, .credit-photo, .rv, .btn-ghost, .card) { background: var(--card); color: var(--ink); border-color: var(--line); }
+[data-theme="dark"] :is(.page-head .icon-btn, .btn-ghost, .card) { box-shadow: 0 3px 0 var(--line); }
+[data-theme="dark"] .card.warn { background: #2a1818; border-color: #5b2a27; box-shadow: 0 4px 0 #5b2a27; }
+[data-theme="dark"] .card.note { background: #172235; border-color: #2c3f61; box-shadow: 0 4px 0 #2c3f61; }
+[data-theme="dark"] .pattern-list span { background: #1d2c44; color: #a9c8ff; }
+[data-theme="dark"] .rv li { background: #232d3a; }
+[data-theme="dark"] .rv li.ok { background: #1d3424; }
+[data-theme="dark"] .switch { background: #3a4656; }
+[data-theme="dark"] .page a { color: #8db8ff; }
