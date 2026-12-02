@@ -6,9 +6,9 @@
    Ergänzt css/style.css des Spiels. Klassen mit Präfix «app-».
    ===================================================================== */
 
-:root { --tabbar-h: 58px; --glass: rgba(255, 255, 255, .72); --glass-line: rgba(255, 255, 255, .65); --glass-shadow: 0 8px 30px rgba(15, 35, 60, .18); --focus: #1f6fe0; }
+:root { --glass: rgba(255, 255, 255, .72); --glass-line: rgba(255, 255, 255, .65); --glass-shadow: 0 8px 30px rgba(15, 35, 60, .18); --focus: #1f6fe0; }
 
-/* ---------- Untere Navigationsleiste ---------- */
+/* ---------- Glas-Fläche ---------- */
 .app-glass {
   background: var(--glass);
   -webkit-backdrop-filter: saturate(180%) blur(22px);
@@ -16,29 +16,6 @@
   border: 1px solid var(--glass-line);
   box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, .55);
 }
-.app-tabbar {
-  position: absolute; z-index: 40;
-  left: calc(var(--sal) + 10px); right: calc(var(--sar) + 10px); bottom: calc(var(--sab) + 8px);
-  height: var(--tabbar-h); border-radius: 26px;
-  display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; padding: 4px;
-  animation: app-rise .32s cubic-bezier(.2, .8, .2, 1);
-}
-.app-tab {
-  appearance: none; border: 0; background: transparent; color: var(--ink-2); font: inherit;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-width: 44px; min-height: 44px; border-radius: 20px; cursor: pointer;
-  font-size: 10px; font-weight: 700; letter-spacing: -.15px; transition: color .2s, background .2s, transform .15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.app-tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.app-tab:active { transform: scale(.94); }
-.app-tab.is-active { color: var(--blue); background: rgba(31, 79, 163, .11); }
-
-/* Platz für die Leiste schaffen */
-body[data-tabbar] .page-body { padding-bottom: calc(var(--sab) + var(--tabbar-h) + 30px); }
-body[data-tabbar] .menu-panel { padding-bottom: calc(var(--sab) + var(--tabbar-h) + 18px); }
-body[data-tabbar] .toast { bottom: calc(var(--sab) + var(--tabbar-h) + 22px); }
-
 /* ---------- Hinweise ---------- */
 .app-install, .app-update {
   position: absolute; z-index: 41; left: calc(var(--sal) + 12px); right: calc(var(--sar) + 12px);
@@ -88,8 +65,6 @@ body[data-tabbar] .toast { bottom: calc(var(--sab) + var(--tabbar-h) + 22px); }
   --ink: #eef2f7; --ink-2: #c3cdda; --muted: #93a0b1; --blue: #5b9bff; --blue-d: #2f6bd0; --green-d: #6ccf7a; --red: #ff6b63;
 }
 [data-theme="dark"] .page { background: var(--cream); color: var(--ink); }
-[data-theme="dark"] .app-tab { color: #c3cdda; }
-[data-theme="dark"] .app-tab.is-active { color: #8db8ff; background: rgba(91, 155, 255, .16); }
 [data-theme="dark"] .app-icon-btn { background: rgba(255, 255, 255, .08); }
 [data-theme="dark"] :is(.page-head .icon-btn, .steps li, .stat, .runs li, .set-row, .seg, .src-item, .credits, .credit-photo, .rv, .btn-ghost, .card) { background: var(--card); color: var(--ink); border-color: var(--line); }
 [data-theme="dark"] :is(.page-head .icon-btn, .btn-ghost, .card) { box-shadow: 0 3px 0 var(--line); }
@@ -100,3 +75,6 @@ body[data-tabbar] .toast { bottom: calc(var(--sab) + var(--tabbar-h) + 22px); }
 [data-theme="dark"] .rv li.ok { background: #1d3424; }
 [data-theme="dark"] .switch { background: #3a4656; }
 [data-theme="dark"] .page a { color: #8db8ff; }
+
+/* Kleine iPhones: Installationshinweis im Menü ausblenden (bleibt unter Optionen → App) */
+@media (max-height: 700px) { .app-install { display: none; } }

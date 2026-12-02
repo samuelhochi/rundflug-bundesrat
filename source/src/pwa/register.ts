@@ -6,6 +6,8 @@ let state: PwaState = { supported: 'serviceWorker' in navigator, ready: false, u
 const listeners = new Set<Listener>();
 let waiting: ServiceWorker | null = null;
 let reg: ServiceWorkerRegistration | null = null;
+/** Nur neu laden, wenn der Spieler «Aktualisieren» getippt hat (nicht beim ersten Besuch). */
+let userRequestedUpdate = false;
 
 function set(p: Partial<PwaState>) { state = { ...state, ...p }; listeners.forEach((l) => l(state)); }
 export function getPwa(): PwaState { return state; }
@@ -19,7 +21,7 @@ export function registerSW(): void {
   if (/[?&]nosw\b/.test(location.search)) return;
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) return; reloading = true; location.reload();
+    if (reloading || !userRequestedUpdate) return; reloading = true; location.reload();
   });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', { scope: './' }).then((r) => {
@@ -42,6 +44,7 @@ export function registerSW(): void {
 }
 
 export function applyUpdate(): void {
+  userRequestedUpdate = true;
   if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' });
   else location.reload();
 }

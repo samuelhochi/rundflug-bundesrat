@@ -1,7 +1,7 @@
 {
   "name": "rundflug-bundesrat-shell",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "App-Hülle (React/TypeScript) für das Spiel \"Bilaterale III\" – Rundflug mit Bundesrat",
   "type": "module",
   "scripts": {

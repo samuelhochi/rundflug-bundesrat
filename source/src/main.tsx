@@ -4,29 +4,25 @@
  * Hell/Dunkel-Modus und Offline-Betrieb – ohne die Spiellogik zu verändern.
  */
 import './styles.css';
-import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { attachStatsBridge, getBG, type LegacyBG } from './bridge/legacy';
 import { StatsView } from './components/StatsView';
 import { SettingsExtra } from './components/SettingsExtra';
-import { TabBar, TAB_SCREENS } from './components/TabBar';
 import { InstallHint } from './components/InstallHint';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useOpenScreen } from './hooks';
 import { registerSW } from './pwa/register';
 import { applyTheme, watchSystemTheme, type ThemeMode } from './theme';
 
-function Shell({ BG }: { BG: LegacyBG }) {
+/** Bildschirme ausserhalb des Flugs (Menü und Seiten) */
+const MENU_SCREENS = new Set(['menu', 'howto', 'stats', 'settings', 'credits', 'sources', 'review']);
+
+function Shell() {
   const screen = useOpenScreen();
-  const withTabs = TAB_SCREENS.has(screen);
-  useEffect(() => {
-    if (withTabs) document.body.dataset.tabbar = '1'; else delete document.body.dataset.tabbar;
-  }, [withTabs]);
   return (
     <>
-      <UpdateBanner visible={withTabs} />
+      <UpdateBanner visible={MENU_SCREENS.has(screen)} />
       <InstallHint visible={screen === 'menu'} />
-      <TabBar BG={BG} screen={screen} />
     </>
   );
 }
@@ -58,7 +54,7 @@ function start(BG: LegacyBG) {
   const host = document.createElement('div');
   host.id = 'app-shell';
   (document.getElementById('app') || document.body).appendChild(host);
-  createRoot(host).render(<Shell BG={BG} />);
+  createRoot(host).render(<Shell />);
 
   registerSW();
 }

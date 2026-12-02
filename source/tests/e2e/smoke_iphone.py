@@ -17,17 +17,17 @@ with sync_playwright() as p:
     pg.wait_for_function('window.BG && BG.started',timeout=60000)
     time.sleep(1.5)
     res['three_local']=pg.evaluate("!!window.THREE && [...document.scripts].some(s=>s.src.includes('vendor/three.min.js'))")
-    res['tabbar_menu']=pg.locator('.app-tabbar').count()
+    res['tabbar_menu']=pg.locator('.app-tabbar').count()  # erwartet 0 (entfernt)
     res['install_hint']=pg.locator('.app-install').count()
     pg.screenshot(path=OUT+'01_menu.png')
     pg.click('.app-install-pill'); time.sleep(.4)
     pg.screenshot(path=OUT+'02_menu_ohne_hinweis.png')
     # Tabs durchklicken
     for tab,name in [('Statistik','stats'),('Anleitung','howto'),('Optionen','settings'),('Info','credits')]:
-        pg.click(f'.app-tab:has-text("{tab}")'); time.sleep(.5)
+        pg.evaluate(f"BG.ui.openPage('{name}')"); time.sleep(.5)
         res['open_'+name]=pg.evaluate(f"document.getElementById('screen-{name}').classList.contains('is-open')")
         pg.screenshot(path=OUT+f'03_{name}.png')
-    pg.click('.app-tab:has-text("Statistik")'); time.sleep(.6)
+    pg.evaluate("BG.ui.openPage('stats')"); time.sleep(.6)
     res['migrated_rows']=pg.evaluate("new Promise(r=>{const q=indexedDB.open('rundflug-bundesrat');q.onsuccess=()=>{const t=q.result.transaction('flights').objectStore('flights').count();t.onsuccess=()=>r(t.result)}})")
     pg.click('.app-seg-btn:has-text("Verlauf")'); time.sleep(.4); pg.screenshot(path=OUT+'04_stats_verlauf.png')
     # Ein Spiel über die echten Statistik-Funktionen simulieren
@@ -39,15 +39,15 @@ with sync_playwright() as p:
     pg.click('.app-seg-btn:has-text("Funksprüche")'); time.sleep(.4); pg.screenshot(path=OUT+'06_stats_fragen.png')
     res['flights_after']=pg.evaluate("new Promise(r=>{const q=indexedDB.open('rundflug-bundesrat');q.onsuccess=()=>{const t=q.result.transaction('flights').objectStore('flights').getAll();t.onsuccess=()=>r(t.result.map(f=>[f.success,f.correct,f.answered,f.failKind,f.origin]))}})")
     # Dunkelmodus
-    pg.click('.app-tab:has-text("Optionen")'); time.sleep(.4)
+    pg.evaluate("BG.ui.openPage('settings')"); time.sleep(.4)
     pg.click('.app-seg-btn:has-text("Dunkel")'); time.sleep(.4)
     res['theme']=pg.evaluate("document.documentElement.dataset.theme")
     pg.evaluate("document.querySelector('#screen-settings .page-body').scrollTop=2000"); time.sleep(.3)
     pg.screenshot(path=OUT+'07_settings_dunkel.png')
-    pg.click('.app-tab:has-text("Statistik")'); time.sleep(.4); pg.screenshot(path=OUT+'08_stats_dunkel.png')
-    pg.click('.app-tab:has-text("Start")'); time.sleep(.5); pg.screenshot(path=OUT+'09_menu_dunkel.png')
+    pg.evaluate("BG.ui.openPage('stats')"); time.sleep(.4); pg.screenshot(path=OUT+'08_stats_dunkel.png')
+    pg.evaluate('BG.ui.backToMenu()'); time.sleep(.5); pg.screenshot(path=OUT+'09_menu_dunkel.png')
     # Touch-Ziele
-    res['small_targets']=pg.evaluate("""[...document.querySelectorAll('.app-tab,.app-seg-btn,.app-row,.app-pill,.app-icon-btn')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.width<44||r.height<44).length""")
+    res['small_targets']=pg.evaluate("""[...document.querySelectorAll('.app-seg-btn,.app-row,.app-pill,.app-icon-btn')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.width<44||r.height<44).length""")
     # Service Worker
     pg.wait_for_function("navigator.serviceWorker.controller || navigator.serviceWorker.ready",timeout=30000)
     time.sleep(3)
@@ -55,13 +55,11 @@ with sync_playwright() as p:
     res['cached']=pg.evaluate("caches.keys().then(async k=>{const c=await caches.open(k[0]);return [k, (await c.keys()).length]})")
     # Spielstart: Tab-Leiste muss verschwinden
     pg.click('#btn-start'); time.sleep(4)
-    res['tabbar_in_game']=pg.locator('.app-tabbar').count()
-    res['screen_game']=pg.evaluate("document.body.dataset.screen")
+    res["screen_game"]=pg.evaluate("document.body.dataset.screen")
     pg.screenshot(path=OUT+'10_spiel.png')
     # Beenden → als 'quit' gespeichert
     pg.click('#btn-quit'); time.sleep(.3); pg.click('#quit-yes'); time.sleep(1)
     res['quit_saved']=pg.evaluate("new Promise(r=>{const q=indexedDB.open('rundflug-bundesrat');q.onsuccess=()=>{const t=q.result.transaction('flights').objectStore('flights').getAll();t.onsuccess=()=>r(t.result.filter(f=>f.failKind==='quit').length)}})")
-    res['tabbar_back']=pg.locator('.app-tabbar').count()
     # Offline: Seite ohne Netzwerk neu laden
     ctx.set_offline(True)
     pg.reload(wait_until='load')
