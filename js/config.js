@@ -9,7 +9,7 @@
   const BG = (window.BG = window.BG || {});
 
   BG.config = {
-    version: '2.3.0',
+    version: '3.0.0',
     title: '"Bilaterale III" – Rundflug mit Bundesrat',
     callsign: 'HB-TDD',
     callsignSpoken: 'Hotel Bravo Tango Delta Delta',

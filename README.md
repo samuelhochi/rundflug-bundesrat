@@ -1,17 +1,22 @@
 # "Bilaterale III" – Rundflug mit Bundesrat
 
-Politisches Flug- und Wissensspiel für das iPhone (Hochformat). Der Spieler fliegt die Cessna **HB-TDD** eine komplette Platzrunde um das Flugfeld **LSZK Speck-Fehraltorf** und beantwortet neun Funksprüche des Towers zu Bundesverfassung, direkter Demokratie und dynamischer Rechtsübernahme.
+Politisches Flug- und Wissensspiel als **installierbare iPhone-Web-App (PWA)** im Hochformat – offline spielbar, ohne Konto, ohne Server, ohne laufende Kosten. Der Spieler fliegt die Cessna **HB-TDD** eine komplette Platzrunde um das Flugfeld **LSZK Speck-Fehraltorf** und beantwortet neun Funksprüche des Towers zu Bundesverfassung, direkter Demokratie und dynamischer Rechtsübernahme.
 
 Grundlage: Schreiben «Bundesrat, Sie lüüged mich aa!» von Samuel Hochstrasser, 01.09.2026, V1.7 (`assets/documents/`).
 
 ## Veröffentlichung auf GitHub Pages
 
-1. Neues Repository anlegen und den gesamten Inhalt dieses Ordners hochladen (inkl. `.nojekyll`).
-2. *Settings → Pages → Source: Deploy from a branch*, Branch `main`, Ordner `/ (root)`.
-3. Nach ca. einer Minute ist das Spiel unter `https://<benutzer>.github.io/<repository>/` erreichbar.
-4. Auf dem iPhone in Safari öffnen → *Teilen → Zum Home-Bildschirm* für Vollbild-Betrieb.
+Kurzfassung (Details: [`docs/VEROEFFENTLICHUNG.md`](docs/VEROEFFENTLICHUNG.md)):
 
-Keine Installation, keine Anmeldung, keine kostenpflichtigen Dienste. Läuft vollständig im Browser. Die 3D-Grafik nutzt die freie Bibliothek **Three.js r128** (MIT-Lizenz), die beim Start kostenlos von cdnjs geladen wird (Ersatzquelle jsDelivr). Ohne WebGL oder ohne Internet startet das Spiel automatisch in der 2D-Darstellung.
+1. Im Ordner `source/` einmalig `npm install`, danach bei Änderungen an der App-Hülle `npm run build` (erzeugt `app/` und `sw.js`).
+2. Den Inhalt des Projektordners (ohne `source/node_modules/`) ins Repository hochladen.
+3. *Settings → Pages → Deploy from a branch*, Branch `main`, Ordner `/ (root)`.
+
+Das Spiel ist bereits fertig gebaut im Ordner enthalten – für reine Inhaltsänderungen an `js/`, `css/`, `assets/` muss nur `npm run build` erneut laufen, damit der Service Worker die neue Version erkennt.
+
+Weitere Anleitungen: [Benutzeranleitung](docs/BENUTZERANLEITUNG.md) · [Installation auf dem iPhone](docs/IPHONE-INSTALLATION.md) · [Datenmodell](docs/DATENMODELL.md) · [Architektur](docs/ARCHITEKTUR.md) · [Bekannte Einschränkungen](docs/EINSCHRAENKUNGEN.md) · [Änderungen](CHANGELOG.md)
+
+Die 3D-Grafik nutzt die freie Bibliothek **Three.js r128** (MIT-Lizenz), lokal in `vendor/` mitgeliefert (Ersatzquelle cdnjs). Ohne WebGL startet das Spiel automatisch in der 2D-Darstellung.
 
 ## Spielablauf (ca. 7 Minuten)
 
@@ -33,7 +38,12 @@ Steuerung: Pfeiltasten ◀ ▶ (Touch, beidseitig mit den Daumen) bzw. ← → /
 
 ```
 index.html              Einstieg, alle Bildschirme
-manifest.webmanifest    Web-App-Manifest (Home-Bildschirm)
+manifest.webmanifest    Web-App-Manifest (Home-Bildschirm, Icons)
+sw.js                   Service Worker (Offline) – automatisch erzeugt
+app/shell.js, shell.css App-Hülle (React) – automatisch erzeugt aus source/
+vendor/three.min.js     Three.js r128 (lokal, für Offline-Betrieb)
+source/                 Quellcode der App-Hülle: React, TypeScript, Vite, Tailwind, Dexie, Tests
+docs/                   Anleitungen und Dokumentation
 css/style.css           Gestaltung (Safe Areas iPhone, Button-Zustände)
 js/util.js              Mathe-, Farb- und Speicherhilfen
 js/config.js            zentrale Konfiguration: Phasen, Routen, Wegpunkte, Flugparameter, Credits
@@ -53,7 +63,7 @@ js/cockpit.js           dynamisches Cockpit (Yoke, PFD, MFD, Rundinstrumente, Pr
 js/minimap.js           Übersichtskarte / Navigationsbildschirm
 js/animation.js         Zeitleisten und Partikel
 js/audio.js             Motor-Synthese, Soundeffekte, Funkrauschen, Sprachausgabe
-js/statistics.js        Flugstatistik (LocalStorage)
+js/statistics.js        Spielstatistik (LocalStorage; wird zusätzlich in IndexedDB gespeichert)
 js/settings.js          Einstellungen (LocalStorage)
 js/game.js              Spielregie (Ablauf, Fragen, Autopilot, Game Over, Landung)
 js/ui.js                Benutzeroberfläche, Seiten
@@ -73,5 +83,6 @@ assets/documents/       Schreiben an den Bundesrat (PDF)
 
 * Sprachausgabe über die Web Speech API (deutsche Stimme des Geräts). Ohne Sprachausgabe läuft das Spiel mit Text weiter.
 * Auf dem iPhone ist Web-Audio bei aktiviertem Stumm-Schalter lautlos.
+* Lokaler Test ohne Service Worker: `index.html?nosw`.
 * Testmodus: `index.html?debug=1&ts=4&ap=1&autostart=1` (4-fache Zeit, Autopilot, Direktstart); `&render=2d` erzwingt die 2D-Darstellung, `&quality=high` die höchste Grafikstufe.
 * Unabhängiges, politisches Spiel. Keine offizielle Anwendung des Bundesrates oder des Flugfeldes LSZK. Vereinfachte Platzrunde – keine Navigationshilfe für reale Flüge.
