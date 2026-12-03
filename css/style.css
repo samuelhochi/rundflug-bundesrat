@@ -17,9 +17,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round
    Bildschirmrand, darunter scheint der blaue Hintergrund durch. Volle Bildschirmhöhe erzwingen. */
 /* Desktop und breite Fenster: Spielfläche immer im iPhone-Format 9 : 19,5, mittig und so hoch wie möglich */
 @media (min-aspect-ratio: 4/5) {
-  :root { --app-w: min(100vw, calc(100vh * 9 / 19.5)); }
+  :root { --app-w: min(100vw, calc(100vh * 12 / 19)); }
   body { background: #0e2a4d; }
   body::before { content: ""; position: absolute; inset: -40px; background: url("../assets/images/menu_bg.jpg") center 70% / cover no-repeat; filter: blur(22px) brightness(.55) saturate(1.1); }
+  .menu-bg::before { content: ""; position: absolute; inset: -30px; background: url("../assets/images/menu_bg.jpg") center 75% / cover no-repeat; filter: blur(14px) brightness(.9); }
   #app { inset: 0 auto 0 50%; width: var(--app-w); transform: translateX(-50%); overflow: hidden; contain: paint;
     box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 20px 60px rgba(0, 0, 0, .45); }
 }

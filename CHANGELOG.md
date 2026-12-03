@@ -2,6 +2,12 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/). Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [3.3.1] – 2026-12-03
+
+### Geändert
+- Desktop: Spielfläche im Hochformat 19 : 12 (Höhe : Breite) statt 19,5 : 9 – breiter, mittig, so hoch wie das Fenster.
+- Hauptmenü auf dem Desktop: Das Hintergrundbild wird automatisch so skaliert, dass Tower und Flugzeug zwischen Titel und Knöpfen vollständig sichtbar bleiben (auch bei 1280 × 720).
+
 ## [3.3.0] – 2026-12-03
 
 ### Neu
@@ -14,7 +20,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/). Versione
 ## [3.2.0] – 2026-12-03
 
 ### Neu
-- Desktop und breite Fenster: Die Spielfläche wird immer im iPhone-Format (9 : 19,5) angezeigt – mittig, so hoch wie das Fenster, mit unscharfem Hintergrundbild links und rechts. Auf dem iPhone bleibt alles unverändert.
+- Desktop und breite Fenster: Die Spielfläche wird immer im festen Hochformat angezeigt – mittig, so hoch wie das Fenster, mit unscharfem Hintergrundbild links und rechts. Auf dem iPhone bleibt alles unverändert.
 - Der Hinweis «iPhone im Hochformat halten» erscheint nur noch auf Touch-Geräten.
 
 ## [3.1.1] – 2026-12-03

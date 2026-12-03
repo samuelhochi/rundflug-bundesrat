@@ -32,7 +32,33 @@
       BG.controls.init($('btn-left'), $('btn-right'));
       this.updateSoundBtn();
       this.buildStaticPages();
-      S.on('change', (c) => { if ('screen' in c) document.body.dataset.screen = c.screen; });
+      S.on('change', (c) => { if ('screen' in c) { document.body.dataset.screen = c.screen; if (c.screen === 'menu') requestAnimationFrame(() => this.fitMenuBg()); } });
+      window.addEventListener('resize', () => this.fitMenuBg());
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.fitMenuBg());
+      requestAnimationFrame(() => this.fitMenuBg());
+    },
+    /**
+     * Desktop (Spielfläche im festen Format): Menübild so skalieren und verschieben, dass Tower und Flugzeug
+     * zwischen Titel und Knöpfen vollständig sichtbar bleiben. Auf dem iPhone übernimmt das CSS.
+     */
+    fitMenuBg() {
+      const img = document.querySelector('.menu-bg img');
+      if (!img) return;
+      const framed = window.matchMedia && window.matchMedia('(min-aspect-ratio: 4/5)').matches;
+      if (!framed || !$('screen-menu').classList.contains('is-open')) { if (!framed) img.removeAttribute('style'); return; }
+      const app = $('app').getBoundingClientRect();
+      const W = app.width, H = app.height, IW = 851, IH = 1847, TOWER_TOP = 583, PLANE_BOTTOM = 1240;
+      const kids = [...document.querySelectorAll('.menu-title h1 span, .menu-title h1 small, .menu-title .tagline')].filter((e) => e.offsetParent);
+      const tb = kids.length ? Math.max(...kids.map((e) => e.getBoundingClientRect().bottom)) - app.top : 0;
+      const pt = $('btn-start').getBoundingClientRect().top - app.top;
+      const avail = pt - tb - 18;
+      let sc = Math.max(W / IW, H / IH);
+      if ((PLANE_BOTTOM - TOWER_TOP) * sc > avail) sc = Math.max(0.1, avail / (PLANE_BOTTOM - TOWER_TOP));
+      const dw = IW * sc, dh = IH * sc;
+      let oy = pt - 8 - PLANE_BOTTOM * sc; // Flugzeug knapp über den Knöpfen
+      oy = Math.max(oy, tb + 8 - TOWER_TOP * sc > oy ? tb + 8 - TOWER_TOP * sc : oy);
+      if (dh >= H) oy = Math.min(0, Math.max(H - dh, oy));
+      Object.assign(img.style, { objectFit: 'fill', inset: 'auto', left: ((W - dw) / 2) + 'px', top: oy + 'px', width: dw + 'px', height: dh + 'px' });
     },
     startGame() {
       BG.audio.unlock();
