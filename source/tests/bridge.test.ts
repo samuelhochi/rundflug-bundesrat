@@ -42,6 +42,17 @@ describe('Brücke zum Spiel', () => {
     expect(await allAnswers()).toHaveLength(2);
   });
 
+  it('speichert Level und Schwierigkeit', async () => {
+    const BG = fakeBG();
+    BG.settings.get = (k: string) => (k === 'difficulty' ? 'schwer' : undefined);
+    attachStatsBridge(BG);
+    BG.stats.startRun(2);
+    BG.stats.finishRun(true, 'Rollen zum Vorfeld');
+    await flush();
+    const [f] = await allFlights();
+    expect(f).toMatchObject({ level: 2, difficulty: 'schwer', success: true });
+  });
+
   it('speichert einen über «Beenden» verlassenen Flug als selbst beendet', async () => {
     const BG = fakeBG();
     const toMenu = BG.game!.toMenu as ReturnType<typeof vi.fn>;

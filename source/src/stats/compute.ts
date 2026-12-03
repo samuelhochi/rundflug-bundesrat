@@ -9,6 +9,8 @@ export interface Summary {
   correct: number;
   accuracy: number; // 0..100
   bestAnswerTime: number | null;
+  bestAnswerTimeL2: number | null;
+  landingsL2: number;
   bestAvg: number | null;
   avgAnswerSeconds: number | null;
   currentStreak: number;
@@ -29,8 +31,10 @@ export function summarize(flights: Flight[], answers: Answer[], questionIds: num
   const answered = done.reduce((s, f) => s + f.answered, 0);
   const correct = done.reduce((s, f) => s + f.correct, 0);
 
-  let best: number | null = null, bestAvg: number | null = null;
+  const lvl = (f: Flight) => f.level ?? 1;
+  let best: number | null = null, bestAvg: number | null = null, bestL2: number | null = null;
   for (const f of landed) {
+    if (lvl(f) === 2) { if (f.answerTime > 0 && (bestL2 == null || f.answerTime < bestL2)) bestL2 = f.answerTime; continue; }
     if (f.answerTime > 0 && (best == null || f.answerTime < best)) best = f.answerTime;
     const avg = f.answered ? f.answerTime / f.answered : null;
     if (avg != null && avg > 0 && (bestAvg == null || avg < bestAvg)) bestAvg = avg;
@@ -67,13 +71,13 @@ export function summarize(flights: Flight[], answers: Answer[], questionIds: num
     landings: landed.length,
     successRate: pct(landed.length, done.length),
     answered, correct, accuracy: pct(correct, answered),
-    bestAnswerTime: best, bestAvg: bestAvg != null ? round1(bestAvg) : null,
+    bestAnswerTime: best, bestAnswerTimeL2: bestL2, landingsL2: landed.filter((f) => lvl(f) === 2).length, bestAvg: bestAvg != null ? round1(bestAvg) : null,
     avgAnswerSeconds: answerSecs.length ? round1(answerSecs.reduce((s, x) => s + x, 0) / answerSecs.length) : null,
     currentStreak: cur, bestStreak,
     failKinds: [...kinds].map(([kind, count]) => ({ kind, count })).sort((a, b) => b.count - a.count),
     failPhases: [...phases].map(([phase, count]) => ({ phase, count })).sort((a, b) => b.count - a.count),
     perQuestion,
-    trend: landed.slice(-20).map((f) => ({ date: f.startedAt, answerTime: f.answerTime })),
+    trend: landed.filter((f) => lvl(f) === 1).slice(-20).map((f) => ({ date: f.startedAt, answerTime: f.answerTime })),
   };
 }
 

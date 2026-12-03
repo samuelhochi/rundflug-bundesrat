@@ -6,15 +6,16 @@
 import { addAnswer, closeOpenFlights, finishFlight, migrateLegacy, startFlight } from '../db/repository';
 import type { FailKind } from '../db/types';
 
-export interface LegacyQuestion { id: number; phase: string; tower: string; category: string }
+export interface LegacyQuestion { id: number; phase: string; tower: string; category: string; num?: number; level?: number }
 export interface LegacyBG {
   started?: boolean;
   config: { version: string; title: string; phases: Record<string, { label: string }> };
   questions: LegacyQuestion[];
+  questions2?: LegacyQuestion[];
   categories: Record<string, { label: string; color: string }>;
   stats: {
     data: Record<string, unknown>;
-    startRun: () => void;
+    startRun: (level?: number) => void;
     recordAnswer: (qid: number, correct: boolean, seconds: number) => void;
     finishRun: (success: boolean, phase: string) => unknown;
     reset: () => void;
@@ -60,9 +61,10 @@ export function attachStatsBridge(BG: LegacyBG): void {
   const origAnswer = s.recordAnswer.bind(s);
   const origFinish = s.finishRun.bind(s);
 
-  s.startRun = () => {
-    origStart();
-    currentFlight = startFlight(version).catch((e) => { console.warn(e); return ''; });
+  s.startRun = (level?: number) => {
+    origStart(level);
+    const difficulty = String(BG.settings.get('difficulty') || 'leicht');
+    currentFlight = startFlight(version, { level: level || 1, difficulty }).catch((e) => { console.warn(e); return ''; });
   };
   s.recordAnswer = (qid, correct, seconds) => {
     origAnswer(qid, correct, seconds);

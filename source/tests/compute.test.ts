@@ -49,6 +49,18 @@ describe('summarize', () => {
   });
 });
 
+describe('Level 2', () => {
+  it('trennt Bestzeiten und zählt Landungen in Level 2', () => {
+    const flights = [f(1, true), f(2, true, { level: 2, answerTime: 20, answered: 6, correct: 6 }), f(3, true, { level: 2, answerTime: 18, answered: 6, correct: 6 })];
+    const s = summarize(flights, []);
+    expect(s.landings).toBe(3);
+    expect(s.landingsL2).toBe(2);
+    expect(s.bestAnswerTime).toBe(41);
+    expect(s.bestAnswerTimeL2).toBe(18);
+    expect(s.trend).toHaveLength(1);
+  });
+});
+
 describe('fmtSeconds', () => {
   it('formatiert wie das Spiel', () => {
     expect(fmtSeconds(null)).toBe('–');

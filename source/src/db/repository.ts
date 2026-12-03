@@ -17,10 +17,11 @@ function changed(): void {
 
 /* ---------------- Rundflüge ---------------- */
 
-export async function startFlight(appVersion: string): Promise<string> {
+export async function startFlight(appVersion: string, meta: { level?: number; difficulty?: string } = {}): Promise<string> {
   const f: Flight = {
     uid: uid(), startedAt: new Date().toISOString(), endedAt: null, success: false,
     reachedPhase: '', correct: 0, answered: 0, answerTime: 0, failKind: null, appVersion, origin: 'spiel',
+    level: meta.level ?? 1, difficulty: meta.difficulty,
   };
   await getDB().flights.add(f);
   changed();

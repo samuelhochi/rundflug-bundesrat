@@ -19,6 +19,10 @@ export interface Flight {
   failKind: FailKind | null;
   appVersion: string;
   origin: FlightOrigin;
+  /** Level 1 (Platzrunde Piste 30) oder 2 (Linksplatzrunde Piste 12); fehlt bei älteren Einträgen = 1 */
+  level?: number;
+  /** Schwierigkeitsstufe beim Flug: leicht | mittel | schwer */
+  difficulty?: string;
 }
 
 /** Eine einzelne Antwort auf einen Funkspruch. */

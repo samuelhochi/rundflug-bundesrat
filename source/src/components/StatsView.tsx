@@ -11,7 +11,8 @@ type Tab = 'overview' | 'questions' | 'history';
 export function StatsView({ BG }: { BG: LegacyBG }) {
   const { flights, answers, loading, error } = useFlightData();
   const [tab, setTab] = useState<Tab>('overview');
-  const qids = useMemo(() => BG.questions.map((q) => Number(q.id)), [BG]);
+  const allQ = useMemo(() => BG.questions.concat(BG.questions2 || []), [BG]);
+  const qids = useMemo(() => allQ.map((q) => Number(q.id)), [allQ]);
   const s = useMemo(() => summarize(flights, answers, qids), [flights, answers, qids]);
   const [legacy, setLegacy] = useState<{ runs: number; landings: number } | null>(null);
   useEffect(() => { getLegacyTotals().then(setLegacy).catch(() => undefined); }, [flights.length]);
@@ -32,10 +33,10 @@ export function StatsView({ BG }: { BG: LegacyBG }) {
             <>
               <div className="tw-grid tw-grid-cols-2 tw-gap-2.5">
                 <Kpi icon={<Plane size={14} />} label="Rundflüge" value={String(s.flights)} />
-                <Kpi icon={<PlaneLanding size={14} />} label="Landungen" value={String(s.landings)} hint={s.successRate + ' % Erfolgsquote'} />
+                <Kpi icon={<PlaneLanding size={14} />} label="Landungen" value={String(s.landings)} hint={s.successRate + ' % Erfolgsquote' + (s.landingsL2 ? ' · ' + s.landingsL2 + '× Level 2' : '')} />
                 <Kpi icon={<Target size={14} />} label="Trefferquote" value={s.accuracy + ' %'} hint={s.correct + ' von ' + s.answered + ' richtig'} />
                 <Kpi icon={<Clock size={14} />} label="Ø Antwortzeit" value={fmtSeconds(s.avgAnswerSeconds)} hint="richtige Antworten" />
-                <Kpi icon={<Award size={14} />} label="Bestzeit" value={fmtSeconds(s.bestAnswerTime)} hint="Antwortzeit gelandet" />
+                <Kpi icon={<Award size={14} />} label="Bestzeit" value={fmtSeconds(s.bestAnswerTime)} hint={s.bestAnswerTimeL2 != null ? 'Level 2: ' + fmtSeconds(s.bestAnswerTimeL2) : 'Antwortzeit Level 1'} />
                 <Kpi icon={<Flame size={14} />} label="Landeserie" value={String(s.currentStreak)} hint={'Rekord: ' + s.bestStreak} />
               </div>
               {s.trend.length >= 2 && <Trend points={s.trend.map((t) => t.answerTime)} />}
@@ -65,15 +66,17 @@ export function StatsView({ BG }: { BG: LegacyBG }) {
         <Section title="Trefferquote je Funkspruch">
           <ul className="tw-m-0 tw-flex tw-list-none tw-flex-col tw-gap-2 tw-p-0">
             {s.perQuestion.map((q) => {
-              const meta = BG.questions.find((x) => Number(x.id) === q.questionId);
+              const meta = allQ.find((x) => Number(x.id) === q.questionId);
+              const lv2 = meta?.level === 2, n = meta?.num ?? q.questionId;
               const phase = meta ? BG.config.phases[meta.phase]?.label : '';
               return (
                 <li key={q.questionId}>
+                  {lv2 && n === 1 && <h4 className="sub" style={{ margin: '10px 2px 8px' }}>Level 2 – Linksplatzrunde Piste 12</h4>}
                   <details className="app-card app-q">
                     <summary className="tw-flex tw-items-center tw-gap-3 tw-p-3">
-                      <span className="app-qn" aria-hidden="true">{q.questionId}</span>
+                      <span className="app-qn" aria-hidden="true" style={lv2 ? { background: 'var(--red)' } : undefined}>{n}</span>
                       <span className="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col tw-gap-1">
-                        <b className="tw-text-[15px]">Frage {q.questionId} <span className="app-muted tw-font-bold">· {phase}</span></b>
+                        <b className="tw-text-[15px]">{lv2 ? 'L2 · ' : ''}Frage {n} <span className="app-muted tw-font-bold">· {phase}</span></b>
                         <span className="app-bar" aria-hidden="true"><i style={{ width: q.rate + '%', background: q.rate >= 70 ? 'var(--green)' : q.rate >= 40 ? 'var(--yellow)' : 'var(--red)' }} /></span>
                       </span>
                       <span className="tw-text-right tw-text-[13px]">
@@ -102,7 +105,7 @@ export function StatsView({ BG }: { BG: LegacyBG }) {
                   {f.success ? <CheckCircle2 size={22} color="var(--green)" aria-hidden="true" /> : <XCircle size={22} color="var(--red)" aria-hidden="true" />}
                   <span className="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col">
                     <b className="tw-text-[15px]">{f.success ? 'Gelandet' : f.failKind ? FAIL_LABEL[f.failKind] : 'Abgebrochen'}</b>
-                    <span className="tw-truncate tw-text-[13px] app-muted">{f.correct}/9 richtig · {f.reachedPhase || '–'}{f.success ? ' · ' + fmtSeconds(f.answerTime) : ''}</span>
+                    <span className="tw-truncate tw-text-[13px] app-muted">{(f.level ?? 1) === 2 ? 'Level 2 · ' : ''}{f.correct}/{(f.level ?? 1) === 2 ? 6 : 9} richtig · {f.reachedPhase || '–'}{f.success ? ' · ' + fmtSeconds(f.answerTime) : ''}</span>
                   </span>
                   <time className="tw-text-right tw-text-[12px] app-muted" dateTime={f.startedAt}>
                     {new Date(f.startedAt).toLocaleDateString('de-CH')}<br />{new Date(f.startedAt).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })}
@@ -127,7 +130,7 @@ function Trend({ points }: { points: number[] }) {
   const d = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
   const last = points[points.length - 1], first = points[0];
   return (
-    <Section title="Antwortzeit gelandeter Flüge">
+    <Section title="Antwortzeit gelandeter Flüge (Level 1)">
       <Card className="tw-p-3">
         <svg viewBox={`0 0 ${w} ${h}`} className="tw-block tw-h-[70px] tw-w-full" role="img"
           aria-label={`Verlauf der Antwortzeit über ${points.length} Landungen, zuletzt ${fmtSeconds(last)}`}>
