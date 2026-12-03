@@ -7,6 +7,12 @@
 4. Eine falsche Antwort, eine Zeitüberschreitung oder das Verlassen der Platzrunde beendet den Rundflug.
 5. Oben rechts im Flug (✕) kannst du den Rundflug jederzeit beenden.
 
+## Level 2 und Schwierigkeit
+- Unter **Einstellungen → Schwierigkeit** wählst du Leicht (10 s), Mittel (6 s) oder Schwer (3 s).
+- Gibst du in Level 1 **jede Antwort schneller** als diese Grenze und landest, ist Level 2 freigeschaltet. Die Zeit läuft erst, wenn der Tower fertig gesprochen hat.
+- Nach der Landung erscheint dann «Level 1 geschafft!»: **Weiter zu Level 2** (Wende am Pistenende, Start Piste 12, Linksplatzrunde mit sechs Funksprüchen) oder **Zum Vorfeld rollen und beenden**.
+- Einmal freigeschaltet, bleibt Level 2 auf dieser Stufe offen.
+
 ## Navigation
 Alle Bereiche erreichst du über das Hauptmenü; mit ‹ oben links kehrst du zurück.
 

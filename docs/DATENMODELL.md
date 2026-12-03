@@ -18,13 +18,15 @@ Alle Daten liegen ausschliesslich auf dem Gerät. Kein Konto, kein Server, keine
 | `failKind` | Text / null | `wrong`, `timeout`, `runway`, `corridor`, `taxi`, `nolanding`, `quit`, `unknown` |
 | `appVersion` | Text | Spielversion |
 | `origin` | Text | `spiel`, `migration` (aus Version 2), `import` |
+| `level` | Zahl | 1 = Platzrunde Piste 30, 2 = Linksplatzrunde Piste 12 (fehlt bei älteren Einträgen = 1) |
+| `difficulty` | Text | `leicht`, `mittel`, `schwer` |
 
 ### Tabelle `answers` – ein Eintrag pro beantworteten Funkspruch
 | Feld | Typ | Bedeutung |
 |---|---|---|
 | `id` | Zahl (auto) | interner Schlüssel |
 | `flightUid` | Text | gehört zu `flights.uid` (Index) |
-| `questionId` | Zahl 1–9 | Frage (Index) |
+| `questionId` | Zahl | Frage: 1–9 Level 1, 11–16 Level 2 (Index) |
 | `correct` | ja/nein | richtig beantwortet |
 | `seconds` | Sekunden | Antwortzeit (bei Zeitüberschreitung = Zeitlimit) |
 | `at` | ISO-Datum | Zeitpunkt |
@@ -36,6 +38,8 @@ Alle Daten liegen ausschliesslich auf dem Gerät. Kein Konto, kein Server, keine
 - `bg3.stats.v1` – bisherige Zusammenfassung (wird vom Ergebnisbildschirm weiter genutzt).
 - `bg3.settings.v1` – Einstellungen; neu zusätzlich `theme` (`system` | `light` | `dark`).
 - `bg3.installHint.dismissed` – Installationshinweis ausgeblendet.
+- `bg3.progress.v1` – freigeschaltete Stufen für Level 2 (`{ unlocked: { leicht, mittel, schwer } }`).
+- `bg3.settings.v1` enthält zusätzlich `difficulty`.
 
 ## Sicherungsdatei (JSON)
 ```json

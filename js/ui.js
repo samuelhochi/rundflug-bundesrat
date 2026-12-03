@@ -26,6 +26,8 @@
       $('ok-letter').addEventListener('click', () => this.openSource(1));
       $('ok-share').addEventListener('click', () => this.share());
       $('ok-menu').addEventListener('click', () => this.backToMenu());
+      $('lu-next').addEventListener('click', () => { $('screen-levelup').classList.remove('is-open'); BG.game.continueLevel2(); });
+      $('lu-end').addEventListener('click', () => { $('screen-levelup').classList.remove('is-open'); BG.game.endAfterLevel1(); });
       $('btn-quit').addEventListener('click', () => this.confirmQuit());
       BG.controls.init($('btn-left'), $('btn-right'));
       this.updateSoundBtn();
@@ -39,7 +41,7 @@
     },
     backToMenu() {
       this.closeAllScreens();
-      if (S.state.screen === 'game' || S.state.screen === 'gameover' || S.state.screen === 'success') BG.game.toMenu();
+      if (['game', 'gameover', 'success', 'levelup'].includes(S.state.screen)) BG.game.toMenu();
       this.hudVisible(false);
       $('screen-menu').classList.add('is-open');
       S.set({ screen: 'menu' });
@@ -96,7 +98,7 @@
       $('controls').classList.toggle('is-open', on);
     },
     sceneBounds() {
-      const H = window.innerHeight;
+      const H = BG.U.viewSize().H;
       const vis = (id) => { const el = document.getElementById(id); const r = el.getBoundingClientRect(); return r.height > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden' ? r : null; };
       let top = 0, bottom = H;
       const hud = document.getElementById('hud').classList.contains('is-open') ? vis('hud-topbox') : null;
@@ -119,9 +121,11 @@
       return r.height ? r.top : window.innerHeight;
     },
     setPhase(label) { $('hud-phase').textContent = label; },
+    qTotal() { return (BG.game && BG.game.qs ? BG.game.qs.length : 9); },
     setProgress(n) {
-      $('hud-q').textContent = 'Frage ' + Math.min(9, Math.max(1, n)) + '/9';
-      const dots = $('hud-dots'); if (!dots.children.length) for (let i = 0; i < 9; i++) dots.appendChild(document.createElement('i'));
+      const N = this.qTotal();
+      $('hud-q').textContent = (S.state.level === 2 ? 'L2 · ' : '') + 'Frage ' + Math.min(N, Math.max(1, n)) + '/' + N;
+      const dots = $('hud-dots'); if (dots.children.length !== N) { dots.innerHTML = ''; for (let i = 0; i < N; i++) dots.appendChild(document.createElement('i')); }
       const answered = S.state.answered;
       [...dots.children].forEach((d, i) => { d.className = i < answered ? 'done' : i === answered ? 'now' : ''; });
     },
@@ -181,7 +185,7 @@
       const r = $('radio');
       r.classList.remove('is-done');
       $('radio-text').textContent = (cfg.tower || 'LSZK') + ': ' + q.tower;
-      $('radio-phase').textContent = 'Frage ' + q.id + '/9 · ' + cfg.phases[q.phase].label;
+      $('radio-phase').textContent = (q.level === 2 ? 'Level 2 · ' : '') + 'Frage ' + (q.num || q.id) + '/' + this.qTotal() + ' · ' + cfg.phases[q.phase].label;
       const box = $('answers'); box.innerHTML = '';
       box.classList.toggle('two', answers.length === 2);
       answers.forEach((a, i) => {
@@ -244,13 +248,13 @@
       };
       $('go-reason').textContent = reasons[info.kind] || 'Rundflug abgebrochen.';
       $('go-phase').textContent = info.phase;
-      $('go-correct').textContent = info.correct + ' von 9';
+      $('go-correct').textContent = info.correct + ' von ' + this.qTotal() + (S.state.level === 2 ? ' (Level 2)' : '');
       const qbox = $('go-question');
       if (info.q) {
         const q = info.q;
         const correct = q.answers.find((a) => a.correct);
         qbox.hidden = false;
-        $('go-q').textContent = 'Frage ' + q.id + ': ' + q.tower;
+        $('go-q').textContent = (q.level === 2 ? 'Level 2, ' : '') + 'Frage ' + (q.num || q.id) + ': ' + q.tower;
         $('go-chosen').textContent = info.chosen ? info.chosen : '– (keine Antwort)';
         $('go-right').textContent = correct.text;
         $('go-expl').textContent = q.explanation;
@@ -262,14 +266,43 @@
       $('screen-gameover').classList.add('is-open');
       $('screen-gameover').querySelector('.sheet').scrollTop = 0;
     },
-    showSuccess(res, runTime) {
+    /** Hinweis zum Freischalten von Level 2 */
+    unlockText(u) {
+      if (!u) return null;
+      const lab = cfg.difficulties[u.difficulty].label, lim = u.limit;
+      const slow = u.slowest ? ' Deine langsamste Antwort: Frage ' + u.slowest.qid + ' mit ' + U.fmtTime(u.slowest.seconds) + '.' : '';
+      if (u.newlyUnlocked) return { ok: true, text: '🔓 Level 2 freigeschaltet (' + lab + ': jede Antwort unter ' + lim + ' s).' };
+      if (u.unlocked) return { ok: true, text: 'Level 2 ist freigeschaltet (' + lab + ').' };
+      return { ok: false, text: 'Für Level 2 (' + lab + '): jede Antwort unter ' + lim + ' Sekunden.' + slow };
+    },
+    showLevelUp(res, u) {
+      this.hudVisible(false);
+      $('radio').classList.remove('is-open'); this.radioMini(null); this.warning(null); this.progress(null);
+      $('lu-total').textContent = U.fmtTime(res ? res.total : 0);
+      $('lu-slow').textContent = res && res.slowest ? U.fmtTime(res.slowest.seconds) : '–';
+      $('lu-diff').textContent = cfg.difficulties[u.difficulty].label + ' (< ' + u.limit + ' s)';
+      $('lu-text').textContent = 'Gelandet auf Piste 30. Die HB-TDD wendet am Pistenende und startet auf Piste 12 zur Linksplatzrunde.';
+      $('lu-new').hidden = !u.newlyUnlocked;
+      $('lu-new').textContent = '🔓 Level 2 freigeschaltet – Schwierigkeit ' + cfg.difficulties[u.difficulty].label + '!';
+      $('screen-levelup').classList.add('is-open');
+      this.confetti();
+    },
+    showSuccess(res, runTime, level, unlock) {
       this.hudVisible(false);
       $('radio').classList.remove('is-open'); this.radioMini(null); this.warning(null);
-      const d = BG.stats.data;
-      $('ok-correct').textContent = '9/9';
+      const d = BG.stats.data, L2 = level === 2;
+      res = res || { total: 0, avg: 0, newBest: false };
+      $('screen-success').querySelector('h2').textContent = L2 ? 'Level 2 geschafft!' : 'Landung erfolgreich!';
+      $('screen-success').querySelector('.reason').textContent = L2 ? 'Sechs Funksprüche richtig beantwortet. Linksplatzrunde Piste 12 abgeschlossen.' : 'Neun Funksprüche richtig beantwortet. Platzrunde abgeschlossen.';
+      const n = L2 ? 6 : 9;
+      $('ok-correct').textContent = n + '/' + n;
       $('ok-total').textContent = U.fmtTime(res.total);
       $('ok-avg').textContent = U.fmtTime(res.avg);
-      $('ok-best').textContent = U.fmtTime(d.bestTotal) + (res.newBest ? ' ★' : '');
+      $('ok-best').textContent = U.fmtTime(L2 ? d.bestTotal2 : d.bestTotal) + (res.newBest ? ' ★' : '');
+      const ut = L2 ? null : this.unlockText(unlock);
+      $('ok-unlock').hidden = !ut;
+      if (ut) { $('ok-unlock').textContent = ut.text; $('ok-unlock').classList.toggle('ok', ut.ok); }
+      this.lastLevel = level || 1;
       $('ok-runs').textContent = d.runs;
       $('ok-landings').textContent = d.landings;
       $('ok-flight').textContent = U.fmtTime(runTime);
@@ -291,7 +324,9 @@
     },
     share() {
       const r = this.lastResult;
-      const text = 'Ich habe die Platzrunde mit der HB-TDD in LSZK gelandet: 9/9 Funksprüche richtig, Antwortzeit ' + U.fmtTime(r ? r.total : 0) + '. "Bilaterale III" – Rundflug mit Bundesrat';
+      const text = this.lastLevel === 2
+        ? 'Ich habe Level 2 (Linksplatzrunde Piste 12) mit der HB-TDD in LSZK geschafft: 6/6 Funksprüche richtig, Antwortzeit ' + U.fmtTime(r ? r.total : 0) + '. "Bilaterale III" – Rundflug mit Bundesrat'
+        : 'Ich habe die Platzrunde mit der HB-TDD in LSZK gelandet: 9/9 Funksprüche richtig, Antwortzeit ' + U.fmtTime(r ? r.total : 0) + '. "Bilaterale III" – Rundflug mit Bundesrat';
       const url = window.location.href.split('?')[0].split('#')[0];
       if (navigator.share) { navigator.share({ title: cfg.title, text, url }).catch(() => { /* abgebrochen */ }); return; }
       const done = () => this.toast('Ergebnis in die Zwischenablage kopiert');
@@ -367,6 +402,10 @@
       h += '<div class="set-group"><h3 class="sub">Steuerung</h3>' +
         '<label class="set-row col"><span><b>Steuerungsempfindlichkeit</b><small id="sens-val">' + this.sensLabel(s.get('sensitivity')) + '</small></span><input type="range" min="0.5" max="1.5" step="0.1" value="' + s.get('sensitivity') + '" data-range="sensitivity"></label>' +
         toggle('vibration', 'Vibration', s.vibrationSupported ? 'Haptisches Feedback' : 'Von diesem Gerät nicht unterstützt', !s.vibrationSupported) + '</div>';
+      const dl = cfg.difficulties, cur = BG.progress.difficulty();
+      h += '<div class="set-group"><h3 class="sub">Schwierigkeit</h3><div class="seg" role="radiogroup" aria-label="Schwierigkeit">' +
+        cfg.difficultyOrder.map((k) => '<button class="seg-btn' + (cur === k ? ' is-active' : '') + '" data-diff="' + k + '" role="radio" aria-checked="' + (cur === k) + '">' + dl[k].label + (BG.progress.isUnlocked(k) ? ' 🔓' : '') + '</button>').join('') +
+        '</div><p class="muted small">Level 2 wird freigeschaltet, wenn du in Level 1 jede Antwort schneller gibst als: <b>Leicht 10 s · Mittel 6 s · Schwer 3 s</b>. 🔓 = Level 2 auf dieser Stufe bereits freigeschaltet.</p></div>';
       h += '<div class="set-group"><h3 class="sub">Grafik</h3><div class="seg" role="radiogroup">' +
         ['auto', 'low', 'medium', 'high'].map((q) => '<button class="seg-btn' + (s.get('quality') === q ? ' is-active' : '') + '" data-quality="' + q + '">' + { auto: 'Auto', low: 'Niedrig', medium: 'Mittel', high: 'Hoch' }[q] + '</button>').join('') + '</div><p class="muted small">Niedrig spart Akku und erhöht die Bildrate auf älteren Geräten.</p></div>';
       h += '<button class="btn btn-ghost" id="set-reset">Standardwerte wiederherstellen</button>';
@@ -378,14 +417,16 @@
         else $('sens-val').textContent = this.sensLabel(v);
       }));
       $('settings-body').querySelectorAll('[data-quality]').forEach((b) => b.addEventListener('click', () => { s.set('quality', b.dataset.quality); this.renderSettings(); }));
+      $('settings-body').querySelectorAll('[data-diff]').forEach((b) => b.addEventListener('click', () => { s.set('difficulty', b.dataset.diff); this.renderSettings(); }));
       $('set-reset').addEventListener('click', () => { s.reset(); this.updateSoundBtn(); this.renderSettings(); });
     },
     sensLabel(v) { return v < 0.8 ? 'Sanft' : v > 1.2 ? 'Direkt' : 'Normal'; },
     renderReview() {
-      let h = '';
-      BG.questions.forEach((q) => {
+      let h = '<h3 class="sub">Level 1 – Platzrunde Piste 30</h3>';
+      BG.questions.concat(BG.questions2 || []).forEach((q) => {
         const cat = BG.categories[q.category];
-        h += '<article class="rv"><header><span class="rv-n">' + q.id + '</span><span class="rv-ph">' + esc(cfg.phases[q.phase].label) + '</span><span class="chip" style="background:' + cat.color + '">' + esc(cat.label) + '</span></header>' +
+        if (q.level === 2 && q.num === 1) h += '<h3 class="sub">Level 2 – Linksplatzrunde Piste 12</h3>';
+        h += '<article class="rv"><header><span class="rv-n">' + (q.num || q.id) + '</span><span class="rv-ph">' + esc(cfg.phases[q.phase].label) + '</span><span class="chip" style="background:' + cat.color + '">' + esc(cat.label) + '</span></header>' +
           '<p class="rv-q">' + esc(q.tower) + '</p><ul>' + q.answers.map((a) => '<li class="' + (a.correct ? 'ok' : '') + '">' + (a.correct ? '✔ ' : '') + esc(a.text) + '</li>').join('') + '</ul>' +
           '<p class="rv-e">' + esc(q.explanation) + '</p><button class="src-link" data-src-page="' + q.source.page + '">Quelle: ' + esc(q.source.text) + ' ↗</button></article>';
       });

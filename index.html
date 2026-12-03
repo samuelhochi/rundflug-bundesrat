@@ -85,7 +85,7 @@
   <section id="screen-menu" class="screen menu">
     <div class="menu-bg"><img src="assets/images/menu_bg.jpg" alt=""></div>
     <button class="icon-btn sound-btn" id="btn-sound" aria-label="Ton ausschalten"><svg viewBox="0 0 24 24" class="on"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg><svg viewBox="0 0 24 24" class="off"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg><span id="sound-label">Ton ein</span></button>
-    <div class="menu-title sr-only">
+    <div class="menu-title">
       <div class="kicker">HB-TDD · LSZK Speck-Fehraltorf</div>
       <h1><span>"Bilaterale III"</span><small>Rundflug mit Bundesrat</small></h1>
       <p class="tagline">«Neun Funksprüche. Eine Platzrunde. Schaffst du die Landung?»</p>
@@ -129,6 +129,11 @@
           <span>Bodenphase ~2 Min.</span><span>Take-off &amp; Upwind</span><span>Crosswind</span><span>Downwind</span><span>Base</span><span>Final</span><span>Landung Piste 30</span>
         </div>
         <p class="muted small">Vereinfachte Spielsimulation – keine Navigationshilfe für reale Flüge.</p>
+      </div>
+      <div class="card note">
+        <h3>Level 2 – Linksplatzrunde Piste 12</h3>
+        <p>Nach der Landung in Level 1 wendet die HB-TDD am Ende der Piste und startet auf <b>Piste 12</b> zu einer <b>Linksplatzrunde</b> mit sechs neuen Funksprüchen.</p>
+        <p>Freigeschaltet wird Level 2, wenn du in Level 1 <b>jede Antwort schneller</b> als die Grenze deiner Schwierigkeitsstufe gibst: <b>Leicht 10 s · Mittel 6 s · Schwer 3 s</b>. Die Zeit läuft ab dem Moment, in dem der Tower fertig gesprochen hat. Die Stufe wählst du unter Einstellungen.</p>
       </div>
       <div class="card"><h3>Tastatur</h3><p class="muted">← / → oder A / D zum Steuern, 1 / 2 / 3 zum Antworten.</p></div>
       <button class="btn btn-primary" onclick="BG.ui.startGame()">Los geht's</button>
@@ -228,6 +233,7 @@
       <h2>Landung erfolgreich!</h2>
       <p class="reason">Neun Funksprüche richtig beantwortet. Platzrunde abgeschlossen.</p>
       <p class="new-best" id="ok-newbest">★ Neue persönliche Bestzeit!</p>
+      <p class="unlock-note" id="ok-unlock" hidden></p>
       <div class="stat-grid">
         <div class="stat"><span>Richtige Antworten</span><b id="ok-correct">9/9</b></div>
         <div class="stat"><span>Gesamte Antwortzeit</span><b id="ok-total"></b></div>
@@ -243,6 +249,26 @@
         <button class="btn btn-ghost" id="ok-letter">Schreiben an den Bundesrat lesen</button>
         <button class="btn btn-ghost" id="ok-share">Ergebnis teilen</button>
         <button class="btn btn-link" id="ok-menu">Zum Hauptmenü</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Zwischenbildschirm: Level 1 geschafft, weiter zu Level 2 -->
+  <section id="screen-levelup" class="screen overlay success">
+    <div class="sheet">
+      <div class="result-icon ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div>
+      <h2>Level 1 geschafft!</h2>
+      <p class="reason" id="lu-text">Gelandet auf Piste 30.</p>
+      <p class="new-best" id="lu-new" hidden></p>
+      <div class="stat-grid">
+        <div class="stat"><span>Richtige Antworten</span><b id="lu-correct">9/9</b></div>
+        <div class="stat"><span>Gesamte Antwortzeit</span><b id="lu-total"></b></div>
+        <div class="stat"><span>Langsamste Antwort</span><b id="lu-slow"></b></div>
+        <div class="stat"><span>Schwierigkeit</span><b id="lu-diff"></b></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary btn-xl" id="lu-next">Weiter zu Level 2</button>
+        <button class="btn btn-ghost" id="lu-end">Zum Vorfeld rollen und beenden</button>
       </div>
     </div>
   </section>

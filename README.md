@@ -34,6 +34,20 @@ Die 3D-Grafik nutzt die freie Bibliothek **Three.js r128** (MIT-Lizenz), lokal i
 
 Steuerung: Pfeiltasten ◀ ▶ (Touch, beidseitig mit den Daumen) bzw. ← → / A D auf der Tastatur, Antworten auch mit 1 / 2 / 3.
 
+
+### Level 2 – Linksplatzrunde Piste 12 (ca. 4 Minuten)
+
+Freigeschaltet, wenn in Level 1 jede Antwort schneller war als die gewählte Schwierigkeit (Leicht 10 s, Mittel 6 s, Schwer 3 s). Nach der Landung wendet die HB-TDD am Ende der Piste 30 und startet auf Piste 12.
+
+| Frage | Phase |
+|---|---|
+| 1 | Start Piste 12 |
+| 2 | Upwind |
+| 3 | Crosswind (Linkskurve) |
+| 4 | Downwind |
+| 5 | Base |
+| 6 | Final, Landung Piste 12 |
+
 ## Projektstruktur
 
 ```

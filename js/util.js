@@ -6,6 +6,12 @@
   const BG = (window.BG = window.BG || {});
 
   const U = {
+    /** Sichtbare App-Fläche (iOS-Home-Bildschirm-Apps melden innerHeight teils zu klein) */
+    viewSize() {
+      const el = document.getElementById('app');
+      const r = el ? el.getBoundingClientRect() : null;
+      return { W: (r && r.width) || window.innerWidth, H: Math.max((r && r.height) || 0, window.innerHeight) };
+    },
     TAU: Math.PI * 2,
     clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
     lerp: (a, b, t) => a + (b - a) * t,

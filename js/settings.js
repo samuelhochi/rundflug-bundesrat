@@ -12,6 +12,7 @@
     sensitivity: 1.0, // 0.5 – 1.5
     quality: 'auto', // auto | low | medium | high
     vibration: true,
+    difficulty: 'leicht', // leicht | mittel | schwer (Grenze zum Freischalten von Level 2)
   };
 
   const listeners = [];

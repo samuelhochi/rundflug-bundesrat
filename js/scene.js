@@ -59,7 +59,7 @@
     },
     resize() {
       const pr = { low: 1, medium: 1.5, high: 2 }[BG.settings.qualityLevel()] || 1.5;
-      this.W = window.innerWidth; this.H = window.innerHeight;
+      const vs = BG.U.viewSize(); this.W = vs.W; this.H = vs.H;
       this.dpr = Math.min(window.devicePixelRatio || 1, pr);
       this.renderer.setPixelRatio(this.dpr);
       this.renderer.setSize(this.W, this.H, false);

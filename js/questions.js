@@ -16,7 +16,7 @@
 
   BG.categories = {
     bv: { label: 'Wortlaut Bundesverfassung', color: '#2f6fb3' },
-    protocol: { label: 'Institutionelle Protokolle (gemäss Schreiben)', color: '#7a4fb3' },
+    protocol: { label: 'Institutionelle Protokolle', color: '#7a4fb3' },
     quote: { label: 'Zitat eines politischen Vertreters', color: '#b3782f' },
     author: { label: 'Schlussfolgerung des Autors', color: '#b33f3f' },
   };
@@ -136,6 +136,88 @@
     },
   ];
 
+  // ---------- Level 2: Linksplatzrunde Piste 12 (6 Funksprüche) ----------
+  BG.questions2 = [
+    // Fragen 1–5: je ein Nachweis, wie die dynamische Übernahme der "Bilateralen III" demokratische Rechte der Bundesverfassung beschneidet
+    {
+      id: 11, num: 1, level: 2, phase: 'takeoff12',
+      tower: 'Welche Grundsätze der Bundesverfassung beschneiden die "Bilateralen III"?',
+      answers: [
+        { text: 'Föderalismus und Subsidiarität.', correct: true },
+        { text: 'Religions- und Medienfreiheit.' },
+        { text: 'Wirtschaftsfreiheit und Eigentumsgarantie.' },
+      ],
+      clearance: 'Korrekt. Piste 12, Start frei. Linksplatzrunde.',
+      explanation: 'Die Gesetzgebung von Bund, Kantonen und Gemeinden ist in den Bereichen der "Bilateralen III" nur noch unterhalb einer Glocke von EU-Rechtsakten möglich. Beschnitten werden Föderalismus (BV Art. 3) und Subsidiarität (BV Art. 5a, 43a).',
+      category: 'author',
+      source: { page: 7, text: 'BV Art. 3, 5a, 43a' },
+    },
+    {
+      id: 12, num: 2, level: 2, phase: 'upwind',
+      tower: 'Was hebt das Decision Shaping des Bundesrates auf?',
+      answers: [
+        { text: 'Die Gewaltenteilung nach Artikel 144.', correct: true },
+        { text: 'Das Kollegialprinzip des Bundesrates.' },
+        { text: 'Die Unabhängigkeit des Bundesgerichts.' },
+      ],
+      clearance: 'Korrekt. Steigen Sie weiter, Upwind Piste 12.',
+      explanation: 'Über das Decision Shaping wirkt der Bundesrat an EU-Rechtsakten mit, die Parlamente nicht: Die Exekutive wird zur Legislative. Beschnitten werden Gewaltenteilung und Unvereinbarkeit (BV Art. 144).',
+      category: 'author',
+      source: { page: 8, text: 'BV Art. 144' },
+    },
+    {
+      id: 13, num: 3, level: 2, phase: 'crosswind',
+      tower: 'Welche Aufgabenteilung hebt die dynamische Rechtsübernahme auf?',
+      answers: [
+        { text: 'Zwischen Aussenpolitik und Gesetzgebung nach Artikel 184.', correct: true },
+        { text: 'Zwischen Nationalrat und Ständerat.' },
+        { text: 'Zwischen Bund und Gemeinden bei den Steuern.' },
+      ],
+      clearance: 'Korrekt. Linkskurve in den Crosswind.',
+      explanation: 'Jede Übernahme eines EU-Rechtsakts ist ein neuer völkerrechtlicher Vertrag, für den nach BV Art. 184 der Bundesrat zuständig ist. Gesetzgebung und Aussenpolitik fallen zusammen.',
+      category: 'author',
+      source: { page: 9, text: 'BV Art. 184' },
+    },
+    {
+      id: 14, num: 4, level: 2, phase: 'downwind',
+      tower: 'Gibt es bei neuen EU-Rechtsakten eine Vernehmlassung nach Artikel 147?',
+      answers: [
+        { text: 'Ja.' },
+        { text: 'Nein.', correct: true },
+      ],
+      clearance: 'Korrekt. Melden Sie Base, Piste 12.',
+      explanation: 'Kantone, Parteien und Verbände haben in den "Bilateralen III" kein Vernehmlassungsrecht. Das Decision Shaping von Sachverständigen des Bundes ist keine Vernehmlassung (BV Art. 147).',
+      category: 'author',
+      source: { page: 10, text: 'BV Art. 147' },
+    },
+    {
+      id: 15, num: 5, level: 2, phase: 'base',
+      tower: 'Was beschneidet die freie Willensbildung nach Artikel 34?',
+      answers: [
+        { text: 'Die Ausgleichsmassnahmen der EU bei einem Volks-Nein.', correct: true },
+        { text: 'Das Abstimmungsbüchlein des Bundes.' },
+        { text: 'Die briefliche Stimmabgabe.' },
+      ],
+      clearance: 'Korrekt. Linkskurve in den Endanflug, melden Sie Final.',
+      explanation: 'Lehnt das Volk einen EU-Rechtsakt ab, darf die EU Ausgleichsmassnahmen ergreifen. Dieser Druck beschneidet die freie Willensbildung (BV Art. 34).',
+      category: 'author',
+      source: { page: 10, text: 'BV Art. 34' },
+    },
+    {
+      id: 16, num: 6, level: 2, phase: 'final',
+      tower: 'Wie lautet die direktdemokratische Befehlskette auf Bundesebene?',
+      answers: [
+        { text: 'Souverän, Bundesversammlung, Bundesrat, Bundesverwaltung.', correct: true },
+        { text: 'Bundesverwaltung, Bundesrat, Bundesversammlung, Souverän.' },
+        { text: 'Bundesrat, Souverän, Bundesverwaltung, Bundesversammlung.' },
+      ],
+      clearance: 'Korrekt. Piste 12, Landung frei.',
+      explanation: 'Die direktdemokratische Befehlskette auf Ebene Bund: Souverän → Bundesversammlung (Legislative) → Landesregierung (Exekutive) → Bundesverwaltung. Mit den "Bilateralen III" wird sie umgekehrt.',
+      category: 'author',
+      source: { page: 2, text: 'Schreiben S. 2 und 13 (demokratische Legitimationskette)' },
+    },
+  ];
+
   // Quellenübersicht für die Quellenseite (Unterscheidung nach Art der Aussage)
   BG.sourceItems = {
     bv: [
@@ -155,10 +237,10 @@
     protocol: [
       { ref: 'Decision Shaping (vgl. IP-MRA Art. 4)', text: 'Schweizer Sachverständige können in der Vorbereitungsphase neuer EU-Rechtsakte mitwirken; ein Mitentscheidungsrecht bei der Verabschiedung besteht nicht.', page: 10 },
       { ref: 'Gemischter Ausschuss (vgl. IP-MRA Art. 5)', text: 'Neue EU-Rechtsakte werden durch Beschluss des Gemischten Ausschusses in die Anhänge des betreffenden Abkommens aufgenommen; danach folgen die innerstaatlichen Verfahren.', page: 9 },
-      { ref: 'Ausgleichsmassnahmen', text: 'Lehnt die Schweiz die Übernahme eines EU-Rechtsakts ab, kann die EU gemäss Schreiben verhältnismässige Ausgleichsmassnahmen ergreifen.', page: 10 },
+      { ref: 'Ausgleichsmassnahmen', text: 'Lehnt die Schweiz die Übernahme eines EU-Rechtsakts ab, kann die EU verhältnismässige Ausgleichsmassnahmen ergreifen.', page: 10 },
     ],
     quote: [
-      { ref: 'Bundesrat Ignazio Cassis, Medienkonferenz 13.03.2026', text: '«Im Klartext: Die dynamische Übernahme beschneidet in der Schweiz kein demokratisches Recht.» (zitiert gemäss Schreiben, Quelle dort: Aufzeichnung der Medienkonferenz, bei 21:10 min)', page: 1 },
+      { ref: 'Bundesrat Ignazio Cassis, Medienkonferenz 13.03.2026', text: '«Im Klartext: Die dynamische Übernahme beschneidet in der Schweiz kein demokratisches Recht.» (Quelle: Aufzeichnung der Medienkonferenz, bei 21:10 min)', page: 1 },
     ],
     author: [
       { ref: 'Nachweis 1', text: 'Die dynamische Übernahme beschneide das demokratische Recht des Föderalismus (BV Art. 3) und der Subsidiarität (BV Art. 5a, 43a).', page: 7 },

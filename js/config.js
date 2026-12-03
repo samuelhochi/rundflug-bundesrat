@@ -9,7 +9,7 @@
   const BG = (window.BG = window.BG || {});
 
   BG.config = {
-    version: '3.1.0',
+    version: '3.3.0',
     title: '"Bilaterale III" – Rundflug mit Bundesrat',
     callsign: 'HB-TDD',
     callsignSpoken: 'Hotel Bravo Tango Delta Delta',
@@ -52,7 +52,19 @@
       final: { label: 'Final', short: 'Endanflug' },
       landing: { label: 'Landung Piste 30', short: 'Landung' },
       taxiback: { label: 'Rollen zum Vorfeld', short: 'Vorfeld' },
+      // Level 2
+      turnaround: { label: 'Wenden am Pistenende', short: 'Wenden' },
+      takeoff12: { label: 'Start Piste 12', short: 'Take-off' },
+      landing12: { label: 'Landung Piste 12', short: 'Landung' },
     },
+
+    // Schwierigkeitsstufen: Level 2 wird freigeschaltet, wenn in Level 1 jede Antwort schneller als die Grenze war
+    difficulties: {
+      leicht: { label: 'Leicht', limit: 10 },
+      mittel: { label: 'Mittel', limit: 6 },
+      schwer: { label: 'Schwer', limit: 3 },
+    },
+    difficultyOrder: ['leicht', 'mittel', 'schwer'],
 
     // Geometrie Flugfeld (Weltkoordinaten)
     field: {
@@ -84,6 +96,26 @@
       q9: { seg: 4, at: 0.2, name: 'Funkpunkt Final' },
     },
     turnNames: ['Crosswind-Kurve', 'Downwind-Kurve', 'Base-Kurve', 'Final-Kurve', 'Pistenschwelle 30', 'Ausrollen'],
+
+    // ---------- Level 2: Wenden am Ende der Piste 30, Start Piste 12, Linksplatzrunde (gespiegelt, gleiche Seite des Flugplatzes) ----------
+    level2: {
+      // nach der Landung auf Piste 30 bis zum Halt auf der Piste ausrollen
+      stopRoute: [[300, 0], [400, 0]],
+      // langsam zum Pistenende rollen, 180°-Wende (Rechtskurve) und auf die Pistenachse zurück
+      backtrackRoute: [[400, 0], [575, 0], [579.5, -0.6], [583.1, -2.8], [585, -7], [583.1, -11.2], [579.5, -13.4], [575, -14], [562, -12.5], [548, -6], [536, -1.2], [528, 0], [524, 0]],
+      // Linksplatzrunde Piste 12: Start → Upwind → Crosswind → Downwind → Base → Final → Piste 12
+      patternRoute: [[520, 0], [-1010, 0], [-1010, -1250], [2490, -1250], [2490, 0], [640, 0], [470, 0]],
+      // nach der Landung: über den Rollweg zurück zum Vorfeld
+      taxiBackRoute: [[520, 0], [452, 0], [436, -5], [426, -18], [425, -58], [400, -90], [350, -100], [330, -100]],
+      triggers: {
+        q2: { seg: 0, at: 0.45, name: 'Funkpunkt Upwind' },
+        q3: { seg: 1, at: 0.25, name: 'Funkpunkt Crosswind' },
+        q4: { seg: 2, at: 0.45, name: 'Funkpunkt Downwind' },
+        q5: { seg: 3, at: 0.2, name: 'Funkpunkt Base' },
+        q6: { seg: 4, at: 0.2, name: 'Funkpunkt Final' },
+      },
+      turnNames: ['Crosswind-Kurve', 'Downwind-Kurve', 'Base-Kurve', 'Final-Kurve', 'Pistenschwelle 12', 'Ausrollen'],
+    },
 
     flight: {
       taxiSpeed: 8.2, // m/s

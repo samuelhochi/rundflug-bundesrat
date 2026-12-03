@@ -1,16 +1,18 @@
 /* game.js – Spielregie: Ablauf der Platzrunde, Funksprüche, Autopilot, Game Over und Landung
- * Ablauf (Schritte): q1 → refuel → q2 → engineStart → q3 → taxi → lineup → q4 → takeoff → flight (q5–q9) → rollout → shutdown
+ * Ablauf Level 1: q1 → refuel → q2 → engineStart → q3 → taxi → lineup → q4 → takeoff → flight (q5–q9) → rollout → shutdown
+ * Level 2 (nach Landung in Level 1, wenn freigeschaltet): rollout (Halt auf der Piste) → levelup → backtrack (Wende am Pistenende)
+ *   → lineup2 → l2q1 → takeoff → flight (Fragen 2–6, Linksplatzrunde Piste 12) → rollout → shutdown
  */
 (function () {
   'use strict';
   const BG = (window.BG = window.BG || {});
   const U = BG.U, S = BG.store, cfg = BG.config;
 
-  const GROUND_STEPS = ['menu', 'q1', 'refuel', 'q2', 'engineStart', 'q3', 'taxi', 'lineup', 'q4', 'rollout', 'shutdown', 'done'];
+  const GROUND_STEPS = ['menu', 'q1', 'refuel', 'q2', 'engineStart', 'q3', 'taxi', 'lineup', 'q4', 'rollout', 'shutdown', 'done', 'levelup', 'backtrack', 'lineup2', 'l2q1'];
 
   const G = {
     ac: null, cam: null, R: null, W: null, particles: null, tl: null,
-    step: 'menu', stepT: 0, time: 0, runId: 0, power: 'off', hose: 0, fuel: 0,
+    step: 'menu', stepT: 0, time: 0, runId: 0, power: 'off', hose: 0, fuel: 0, level: 1, qs: null, unlock: null,
     qIdx: -1, q: null, answers: null, timeLeft: 0, timerOn: false, countdownStart: 0, lastTick: 0,
     triggers: {}, flags: {}, waypoint: null, warnT: 0, failInfo: null, radioQueue: Promise.resolve(),
     debug: { autopilot: false },
@@ -70,7 +72,8 @@
       this.radioQueue = Promise.resolve();
       this.resetScene();
       this.time = 0; this.failInfo = null;
-      BG.stats.startRun();
+      this.setLevel(1); this.unlock = null;
+      BG.stats.startRun(1);
       S.set({ screen: 'game', answered: 0, radio: 'idle', warning: null, failReason: null, runTime: 0 });
       BG.ui.enterGame();
       this.pilot.visible = false; this.pilot.p = 0; this.pilot.phase = 0;
@@ -85,6 +88,17 @@
       BG.controls.setEnabled(false);
       this.cam.setMode('orbit', 0.8, this.ac);
       S.set({ screen: 'menu', radio: 'idle', warning: null });
+    },
+
+    setLevel(n) {
+      this.level = n;
+      this.qs = n === 2 ? BG.questions2 : BG.questions;
+      S.set({ level: n });
+    },
+    /** Level-abhängige Routen und Bezeichnungen */
+    lv() {
+      if (this.level === 2) { const L = cfg.level2; return { pattern: L.patternRoute, triggers: L.triggers, turnNames: L.turnNames, taxiBack: L.taxiBackRoute, landing: 'landing12', firstFlightQ: 1, turn: 'links' }; }
+      return { pattern: cfg.patternRoute, triggers: cfg.patternTriggers, turnNames: cfg.turnNames, taxiBack: cfg.taxiBackRoute, landing: 'landing', firstFlightQ: 4, turn: 'rechts' };
     },
 
     setStep(step) {
@@ -113,21 +127,47 @@
           break;
         case 'q4': this.setPhase('takeoff'); this.later(0.3, run, () => this.ask(3)); break;
         case 'takeoff': {
-          BG.nav.setRoute(cfg.patternRoute, 'pattern', 0);
+          const LV = this.lv();
+          BG.nav.setRoute(LV.pattern, 'pattern', 0);
           const pr = BG.nav.route; this.triggers = {};
-          Object.keys(cfg.patternTriggers).forEach((k) => { const t = cfg.patternTriggers[k]; this.triggers[k] = { s: pr.sAtSegment(t.seg, t.at), name: t.name, done: false }; });
+          Object.keys(LV.triggers).forEach((k, i) => { const t = LV.triggers[k]; this.triggers[k] = { s: pr.sAtSegment(t.seg, t.at), name: t.name, done: false, q: LV.firstFlightQ + i }; });
           this.sThreshold = pr.cum[5];
           ac.mode = 'takeoff'; ac.brakes = false; ac.targetRpm = 2550; ac.targetSpeed = cfg.flight.climbSpeed; ac.flaps = 0.3;
           this.setControls(true);
           break;
         }
         case 'flight': break;
-        case 'rollout':
+        case 'rollout': {
           this.setControls(false);
-          BG.nav.setRoute(cfg.taxiBackRoute, 'taxiback', 0);
+          // Level 1 mit freigeschaltetem Level 2: auf der Piste anhalten und Level 2 anbieten
+          this.flags.stopOnRunway = this.level === 1 && this.unlock && this.unlock.unlocked;
+          BG.nav.setRoute(this.flags.stopOnRunway ? cfg.level2.stopRoute : this.lv().taxiBack, 'taxiback', 0);
           ac.targetSpeed = 8; ac.brakes = true; ac.targetRpm = 900; ac.flaps = 0;
-          this.setPhase('landing');
+          this.setPhase(this.lv().landing);
           break;
+        }
+        case 'levelup': {
+          ac.targetSpeed = 0; ac.brakes = true; ac.targetRpm = 800;
+          this.cam.setMode('chase', 1.5, ac);
+          const res = BG.stats.finishRun(true, cfg.phases.landing.label);
+          this.lastLevelResult = res;
+          BG.audio.play('success', 0.6);
+          S.set({ screen: 'levelup' });
+          BG.ui.showLevelUp(res, this.unlock);
+          break;
+        }
+        case 'backtrack':
+          BG.nav.setRoute(cfg.level2.backtrackRoute, 'taxi', 0);
+          ac.mode = 'taxi'; ac.brakes = false; ac.targetRpm = 1100; ac.targetSpeed = 6; ac.flaps = 0;
+          this.setPhase('turnaround');
+          this.cam.setMode('chase', 1.8, ac);
+          this.radioSay('tower', cfg.towerSpoken + '. ' + cfg.callsignSpoken + ', rollen Sie zum Ende der Piste, wenden Sie und melden Sie startbereit Piste 12.');
+          break;
+        case 'lineup2':
+          ac.targetSpeed = 0; ac.brakes = true; ac.targetRpm = 1000;
+          this.cam.setMode('cockpit', 1.8, ac);
+          break;
+        case 'l2q1': this.setPhase('takeoff12'); this.later(0.3, run, () => this.ask(0)); break;
         case 'shutdown':
           ac.targetSpeed = 0; ac.brakes = true;
           this.later(1.2, run, () => { ac.engineOn = false; BG.audio.play('engine_off', 0.6); });
@@ -185,7 +225,7 @@
     },
     ask(i) {
       const run = this.runId;
-      const q = BG.questions[i];
+      const q = this.qs[i];
       this.qIdx = i; this.q = q;
       this.answers = U.shuffle(q.answers.map((a, k) => Object.assign({ k }, a)));
       S.set({ radio: 'queued', questionIndex: i });
@@ -238,6 +278,15 @@
     },
     onCorrect(q) {
       const ac = this.ac;
+      if (this.level === 2) {
+        switch (q.num) {
+          case 1: this.setStep('takeoff'); break;
+          case 2: case 3: case 4: this.setControls(true); break;
+          case 5: this.setControls(true); this.flags.q8done = true; break;
+          case 6: this.setControls(true); this.flags.landing = true; ac.mode = 'landing'; this.setPhase('landing12'); break;
+        }
+        return;
+      }
       switch (q.id) {
         case 1: this.setStep('refuel'); break;
         case 2: this.setStep('engineStart'); break;
@@ -282,10 +331,10 @@
       let steer = 0;
       const apActive = ['tower', 'waiting', 'queued', 'answered'].includes(st.radio);
       const nav = BG.nav;
-      const navStep = ['taxi', 'takeoff', 'flight', 'rollout'].includes(this.step);
+      const navStep = ['taxi', 'takeoff', 'flight', 'rollout', 'backtrack'].includes(this.step);
       if (nav.route && navStep) nav.update(ac, dt);
       if (this.flags.failed) steer = 0;
-      else if (this.step === 'rollout') steer = nav.apSteer(ac);
+      else if (this.step === 'rollout' || this.step === 'backtrack') steer = nav.apSteer(ac);
       else if (navStep && nav.route && (apActive || this.debug.autopilot)) steer = nav.apSteer(ac); // Autopilot während Funkspruch
       else if (st.controlsEnabled && navStep) {
         steer = BG.controls.steer;
@@ -302,6 +351,8 @@
         case 'lineup': this.updateLineup(dt); break;
         case 'takeoff': case 'flight': this.updateFlight(dt); break;
         case 'rollout': this.updateRollout(dt); break;
+        case 'backtrack': this.updateBacktrack(dt); break;
+        case 'lineup2': this.updateLineup2(dt); break;
       }
 
       ac.update(dt, steer);
@@ -333,6 +384,38 @@
       ac.heading = U.approach(ac.heading, 0, 2.5, dt);
       ac.z = U.approach(ac.z, 0, 2.5, dt);
       if (this.stepT > 2.2) this.setStep('q4');
+    },
+    updateBacktrack() {
+      const ac = this.ac, nav = BG.nav;
+      const turn = Math.abs(nav.relAngle);
+      const want = nav.remaining < 2 ? 0 : (nav.s < 150 ? 6 : 3.2) * U.clamp(1 - turn * 0.5, 0.55, 1) * U.clamp(nav.remaining / 14, 0.35, 1);
+      ac.targetSpeed = want; ac.brakes = want < ac.speed - 0.5;
+      if (nav.remaining < 2 && ac.speed < 0.4) this.setStep('lineup2');
+    },
+    updateLineup2(dt) {
+      const ac = this.ac;
+      ac.heading = U.wrap(ac.heading + U.wrap(Math.PI - ac.heading) * Math.min(1, 2.5 * dt));
+      ac.z = U.approach(ac.z, 0, 2.5, dt);
+      if (this.stepT > 2.2) this.setStep('l2q1');
+    },
+    /** Level 2 starten (aus dem Zwischenbildschirm nach der Landung in Level 1) */
+    continueLevel2() {
+      this.setLevel(2);
+      this.flags = {}; this.sLift = 0; this.triggers = {}; this.qIdx = -1; this.q = null; this.timerOn = false; this.failInfo = null;
+      this.radioQueue = Promise.resolve();
+      BG.stats.startRun(2);
+      S.set({ screen: 'game', answered: 0, radio: 'idle', warning: null, failReason: null, runTime: 0 });
+      BG.ui.enterGame();
+      this.setStep('backtrack');
+    },
+    /** Nach Level 1 nicht weiterfliegen: zum Vorfeld rollen und beenden */
+    endAfterLevel1() {
+      S.set({ screen: 'game' });
+      BG.ui.enterGame();
+      this.flags.stopOnRunway = false; this.flags.shutdown = false; this.flags.noStatsOnFinish = true;
+      BG.nav.setRoute([[this.ac.x, 0]].concat(cfg.taxiBackRoute.filter((p) => p[0] > this.ac.x + 5 || p[1] !== 0)), 'taxiback', 0);
+      this.step = 'rollout'; this.stepT = 0.3; S.set({ step: 'rollout' });
+      this.setPhase('taxiback');
     },
     profile(s) {
       const r = BG.nav.route, c = r.cum, f = cfg.flight, GH = BG.GEAR_H;
@@ -367,9 +450,9 @@
         if (st.phase !== key && (seg > 0 || st.phase !== 'upwind')) this.setPhase(key);
       }
       // Fragepunkte
-      ['q5', 'q6', 'q7', 'q8', 'q9'].forEach((k, i) => {
+      Object.keys(this.triggers).forEach((k) => {
         const t = this.triggers[k];
-        if (!t.done && nav.s >= t.s && st.radio === 'idle' && S.state.answered === 4 + i) { t.done = true; this.ask(4 + i); }
+        if (!t.done && nav.s >= t.s && st.radio === 'idle' && S.state.answered === t.q) { t.done = true; this.ask(t.q); }
       });
       // Cockpit im Endanflug
       if (this.flags.q8done && !this.flags.finalCockpit && seg >= 4 && nav.trackAngle < U.rad(22)) {
@@ -390,10 +473,13 @@
       const ac = this.ac, nav = BG.nav;
       if (this.stepT < 0.2) return;
       if (ac.speed > 12 && Math.random() < dt * 14) this.emitWheelDust(ac, '#7fbf4f');
-      if (!this.flags.rollCam && ac.speed < 17) { this.flags.rollCam = true; this.cam.setMode('chase', 2.2, ac); this.setPhase('taxiback'); }
+      if (!this.flags.rollCam && ac.speed < 17) { this.flags.rollCam = true; this.cam.setMode('chase', 2.2, ac); if (!this.flags.stopOnRunway) this.setPhase('taxiback'); }
       const want = nav.remaining < 2.5 ? 0 : 8 * U.clamp(nav.remaining / 25, 0.35, 1) * U.clamp(1 - Math.abs(nav.relAngle) * 0.5, 0.5, 1);
       ac.targetSpeed = want; ac.brakes = ac.speed > want + 0.8;
-      if (nav.remaining < 2.5 && ac.speed < 0.3 && !this.flags.shutdown) { this.flags.shutdown = true; this.setStep('shutdown'); }
+      if (nav.remaining < 2.5 && ac.speed < 0.3 && !this.flags.shutdown) {
+        this.flags.shutdown = true;
+        this.setStep(this.flags.stopOnRunway ? 'levelup' : 'shutdown');
+      }
     },
     handleCorridor(c, where) {
       if (this.flags.failed) return;
@@ -415,6 +501,7 @@
 
     /* ---------- Landung ---------- */
     onTouchdown() {
+      if (this.level === 1 && BG.stats.current) this.unlock = BG.progress.evaluate(BG.stats.current.answers);
       BG.audio.play('touchdown', 0.9);
       this.cam.shake = 2.5;
       BG.settings.vibrate([40, 30, 40]);
@@ -470,11 +557,12 @@
       BG.ui.showGameOver(this.failInfo);
     },
     finishSuccess() {
-      const res = BG.stats.finishRun(true, cfg.phases.taxiback.label);
+      // nach «Zum Vorfeld rollen» ist Level 1 bereits gewertet
+      const res = this.flags.noStatsOnFinish ? this.lastLevelResult : BG.stats.finishRun(true, cfg.phases.taxiback.label);
       BG.audio.play('success', 0.7);
       this.step = 'done';
       S.set({ screen: 'success' });
-      BG.ui.showSuccess(res, S.state.runTime);
+      BG.ui.showSuccess(res, S.state.runTime, this.level, this.level === 1 ? (this.unlock || BG.progress.evaluate([])) : null);
     },
 
     /* ---------- HUD / Navigation ---------- */
@@ -491,13 +579,14 @@
       } else if (nav.route && (this.step === 'flight' || this.step === 'takeoff')) {
         const r = nav.route, seg = nav.seg;
         const cornerS = r.cum[Math.min(seg + 1, r.cum.length - 1)];
-        let target = { s: cornerS, name: cfg.turnNames[seg] };
+        const LV = this.lv();
+        let target = { s: cornerS, name: LV.turnNames[seg] };
         Object.keys(this.triggers).forEach((k) => { const t = this.triggers[k]; if (!t.done && t.s > nav.s && t.s < target.s) target = { s: t.s, name: t.name }; });
         const pt = r.pointAt(target.s);
         wp = { x: pt.x, z: pt.z };
-        const turnDir = seg < 4 ? 'Rechtskurve' : '';
-        text = target.name; sub = Math.max(0, Math.round(target.s - nav.s)) + ' m' + (target.name.indexOf('Kurve') >= 0 && turnDir ? ' · danach rechts' : '');
-      } else if (this.step === 'rollout') { text = 'Rollen zum Vorfeld'; sub = 'automatisch'; }
+        text = target.name; sub = Math.max(0, Math.round(target.s - nav.s)) + ' m' + (target.name.indexOf('Kurve') >= 0 && seg < 4 ? ' · danach ' + LV.turn : '');
+      } else if (this.step === 'rollout') { text = this.flags.stopOnRunway ? 'Ausrollen auf der Piste' : 'Rollen zum Vorfeld'; sub = 'automatisch'; }
+      else if (this.step === 'backtrack') { text = 'Wenden am Pistenende'; sub = 'automatisch'; }
       this.waypoint = wp;
       const showArrow = !this.flags.failed && (this.step === 'taxi' || this.step === 'flight' || this.step === 'takeoff') && nav.route;
       BG.ui.setNav(showArrow ? { rel: nav.relAngle, text, sub } : null);

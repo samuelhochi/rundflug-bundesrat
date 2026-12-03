@@ -24,7 +24,7 @@
       const q = BG.settings.qualityLevel();
       const pr = { low: 1, medium: 1.5, high: 2 }[q] || 2;
       this.dpr = Math.min(window.devicePixelRatio || 1, pr);
-      this.W = window.innerWidth; this.H = window.innerHeight;
+      const vs = BG.U.viewSize(); this.W = vs.W; this.H = vs.H;
       [this.cv, this.off].forEach((c) => { c.width = Math.round(this.W * this.dpr); c.height = Math.round(this.H * this.dpr); });
       this.cv.style.width = this.W + 'px'; this.cv.style.height = this.H + 'px';
     },

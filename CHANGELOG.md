@@ -2,6 +2,27 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/). Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [3.3.0] – 2026-12-03
+
+### Neu
+- **Level 2 – Linksplatzrunde Piste 12:** Nach der Landung in Level 1 hält die HB-TDD auf der Piste an. Mit «Weiter zu Level 2» rollt sie zum Pistenende, wendet um 180°, richtet sich auf Piste 12 aus und startet zu einer Linksplatzrunde (Start, Upwind, Crosswind, Downwind, Base, Final) mit sechs neuen Funksprüchen: Fragen 1–5 behandeln je einen der fünf Nachweise (Föderalismus/Subsidiarität, Gewaltenteilung, Aufgabenteilung Art. 184, Vernehmlassung, freie Willensbildung), Frage 6 die direktdemokratische Befehlskette. Danach Landung auf Piste 12 und Rollen zum Vorfeld.
+- **Schwierigkeitsstufen** (Einstellungen): Level 2 wird freigeschaltet, wenn in Level 1 jede Antwort schneller war als Leicht 10 s, Mittel 6 s oder Schwer 3 s. Eine schwerere Stufe schaltet die leichteren mit frei.
+- Zwischenbildschirm «Level 1 geschafft!» mit Antwortzeit, langsamster Antwort und Schwierigkeit; Alternative «Zum Vorfeld rollen und beenden».
+- Hinweis nach der Landung, wenn Level 2 knapp verpasst wurde (langsamste Antwort).
+- Statistik: Level und Schwierigkeit je Rundflug, Bestzeit Level 2, Trefferquote auch für die Level-2-Fragen, Fragenübersicht mit beiden Levels.
+
+## [3.2.0] – 2026-12-03
+
+### Neu
+- Desktop und breite Fenster: Die Spielfläche wird immer im iPhone-Format (9 : 19,5) angezeigt – mittig, so hoch wie das Fenster, mit unscharfem Hintergrundbild links und rechts. Auf dem iPhone bleibt alles unverändert.
+- Der Hinweis «iPhone im Hochformat halten» erscheint nur noch auf Touch-Geräten.
+
+## [3.1.1] – 2026-12-03
+
+### Behoben
+- Blauer Rand (ca. 1 cm) am unteren Bildschirmrand in der installierten iPhone-App: Spielfläche und 3D-Grafik nutzen jetzt die volle Bildschirmhöhe.
+- Titel und Untertitel im Hauptmenü wieder sichtbar.
+
 ## [3.1.0] – 2026-12-02
 
 ### Geändert
