@@ -141,14 +141,14 @@
       g.clearRect(0, 0, cv.width, cv.height);
       // Flugplatzgelände
       g.fillStyle = '#9fd067'; poly([[-260, -275], [900, -275], [900, 105], [-260, 105]], true); g.fill();
-      const L = cfg.field.runwayLength, hw = cfg.field.runwayWidth / 2;
+      const S = cfg.field.runwayStart || 0, L = cfg.field.runwayLength, E = S + L, hw = cfg.field.runwayWidth / 2;
       // Graspiste mit Mähstreifen und weissen Randmarkierungen
-      rect(-20, -hw, L + 20, hw, '#7fbd4a');
-      for (let i = 0; i < 6; i++) rect(-20, -hw + i * (hw / 3), L + 20, -hw + (i + 1) * (hw / 3), i % 2 ? '#78b744' : '#8bc853');
-      for (let x = 15; x <= L - 5; x += 46) { rect(x - 3, -hw - 2.6, x + 3, -hw - 1.4, '#ffffff'); rect(x - 3, hw + 1.4, x + 3, hw + 2.6, '#ffffff'); }
-      for (let z = -hw + 3; z <= hw - 3; z += 4.4) { rect(3, z - 1, 9, z + 1, '#ffffff'); rect(L - 9, z - 1, L - 3, z + 1, '#ffffff'); }
+      rect(S - 20, -hw, E + 20, hw, '#7fbd4a');
+      for (let i = 0; i < 6; i++) rect(S - 20, -hw + i * (hw / 3), E + 20, -hw + (i + 1) * (hw / 3), i % 2 ? '#78b744' : '#8bc853');
+      for (let x = S + 15; x <= E - 5; x += 46) { rect(x - 3, -hw - 2.6, x + 3, -hw - 1.4, '#ffffff'); rect(x - 3, hw + 1.4, x + 3, hw + 2.6, '#ffffff'); }
+      for (let z = -hw + 3; z <= hw - 3; z += 4.4) { rect(S + 3, z - 1, S + 9, z + 1, '#ffffff'); rect(E - 9, z - 1, E - 3, z + 1, '#ffffff'); }
       const num = (t, x, flip) => { const q = P(x, 0); g.save(); g.translate(q[0], q[1]); g.rotate(flip ? -Math.PI / 2 : Math.PI / 2); g.scale(1, 1); g.fillStyle = '#ffffff'; g.font = 'bold ' + Math.round(13 / mpp) + 'px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 0, 0); g.restore(); };
-      num('30', 22, false); num('12', L - 22, true);
+      num('30', S + 22, false); num('12', E - 22, true);
       // Rollwege und Vorfeld
       g.lineCap = 'butt'; g.lineJoin = 'round';
       const path = (pts) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); };

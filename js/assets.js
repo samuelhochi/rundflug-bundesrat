@@ -47,7 +47,7 @@
     // Aussicht durch die Frontscheibe: Bildzeile, an der die Textur im Cockpitbild beginnt, und Horizont
     views: {
       viewAir: { row: 397, horizon: 459, sky: ['#1f8ff7', '#7fc4f8'], bottomFill: '#6aa63e' },
-      viewRunway: { row: 337, horizon: 409, sky: ['#2b9af5', '#a8dcf8'], bottomFill: '#8bc43a', target: [640, 0] },
+      viewRunway: { row: 337, horizon: 409, sky: ['#2b9af5', '#a8dcf8'], bottomFill: '#8bc43a', target: [540, 0] },
       viewFinal: { row: 395, horizon: 423, sky: ['#2b9af5', '#a9dcf6'], bottomFill: '#7cb747', target: [0, 0] },
     },
     lands: {

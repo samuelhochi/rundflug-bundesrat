@@ -2,6 +2,13 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/). Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [3.5.0] – 2026-12-03
+
+### Geändert
+- Piste 30/12 verkürzt von 640 m auf 440 m (an beiden Enden je 100 m). Rollweg, Startposition, Wende am Pistenende und Markierungen sind angepasst.
+- Platzrunden kompakter: Downwind 200 m kürzer, Upwind und Final je 200 m kürzer (davon 100 m durch die kürzere Piste), Crosswind und Base je 250 m kürzer. Die Flugzeit vom Start bis zur Landung ist rund 30 Sekunden kürzer (gemessen: 262 statt 291 Sekunden in Level 1).
+- Level 2: Nach der Landung auf Piste 12 rollt die HB-TDD über den Rollweg bei der Schwelle 30 zum Vorfeld.
+
 ## [3.3.1] – 2026-12-03
 
 ### Geändert

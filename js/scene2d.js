@@ -124,11 +124,11 @@
     drawCockpit(ctx, g, dt, isPrev) {
       const ac = g.ac;
       let view = 'viewAir', zoom = 1, target = null;
-      const thr = [0, 0];
+      const thr = [BG.config.field.runwayStart || 0, 0];
       if (g.flags.finalCockpit && !ac.onGround) {
         view = 'viewFinal';
         const d = Math.hypot(ac.x - thr[0], ac.z - thr[1]);
-        zoom = U.clamp(1.9 - d / 1300, 0.72, 2.2); target = [0, 0];
+        zoom = U.clamp(1.9 - d / 1300, 0.72, 2.2); target = thr;
       } else if (ac.onGround) {
         view = 'viewRunway';
         if (['takeoff', 'q4', 'lineup', 'rollout'].includes(g.step)) {

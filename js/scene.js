@@ -288,17 +288,17 @@
       // Mähstreifen in der Wiese
       for (let z = AZ; z < AZ + AD; z += 24) rect(AX, z, AX + AW, z + 12, 'rgba(255,255,255,0.05)');
       // Graspiste 30 mit Mähstreifen in Längsrichtung
-      const L = cfg.field.runwayLength, hw = cfg.field.runwayWidth / 2;
-      rect(-24, -hw - 3, L + 24, hw + 3, '#5f9c31');
-      for (let i = 0; i < 6; i++) rect(-20, -hw + i * (hw * 2 / 6), L + 20, -hw + (i + 1) * (hw * 2 / 6), i % 2 ? '#86c44a' : '#9bd35a');
+      const S = cfg.field.runwayStart || 0, L = cfg.field.runwayLength, E = S + L, hw = cfg.field.runwayWidth / 2;
+      rect(S - 24, -hw - 3, E + 24, hw + 3, '#5f9c31');
+      for (let i = 0; i < 6; i++) rect(S - 20, -hw + i * (hw * 2 / 6), E + 20, -hw + (i + 1) * (hw * 2 / 6), i % 2 ? '#86c44a' : '#9bd35a');
       // Schwellenbalken und Bezeichnung
-      for (let z = -hw + 3; z <= hw - 3; z += 4.4) { rect(3, z - 1, 9, z + 1, '#ffffff'); rect(L - 9, z - 1, L - 3, z + 1, '#ffffff'); }
+      for (let z = -hw + 3; z <= hw - 3; z += 4.4) { rect(S + 3, z - 1, S + 9, z + 1, '#ffffff'); rect(E - 9, z - 1, E - 3, z + 1, '#ffffff'); }
       const num = (txt, x, z, flip) => {
         const q = P(x, z); g.save(); g.translate(q[0], q[1]); g.scale(1, -1); g.rotate(flip ? -Math.PI / 2 : Math.PI / 2);
         g.fillStyle = '#ffffff'; g.font = 'bold ' + Math.round(15 * ppm) + 'px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(txt, 0, 0); g.restore();
       };
-      num('30', 22, 0, false); num('12', L - 22, 0, true);
+      num('30', S + 22, 0, false); num('12', E - 22, 0, true);
       // Vorfeld, Rollwege, gelbe Linie
       rect(225, -72, 440, -138, '#a39d96');
       line(cfg.taxiPaved, 10, '#9a948d');
@@ -314,7 +314,7 @@
       // Pistenrand-Markierungen (weisse Kegel)
       const mk = new T.InstancedMesh(new T.ConeGeometry(0.5, 0.7, 10), toon(PAL.white), 40);
       let n = 0; const dm = new T.Object3D();
-      for (let x = 15; x <= L - 5 && n < 40; x += 46) { [-hw - 2, hw + 2].forEach((z) => { if (n >= 40) return; dm.position.copy(this.V(x, 0.35, z)); dm.updateMatrix(); mk.setMatrixAt(n++, dm.matrix); }); }
+      for (let x = S + 15; x <= E - 5 && n < 40; x += 46) { [-hw - 2, hw + 2].forEach((z) => { if (n >= 40) return; dm.position.copy(this.V(x, 0.35, z)); dm.updateMatrix(); mk.setMatrixAt(n++, dm.matrix); }); }
       mk.count = n; add(mk);
       // ---------- Gebäude im Stil der Illustrationen ----------
       this.buildBuildings(add);
@@ -704,7 +704,7 @@
         if (onApron || nearTaxi) continue;
         pts.push([x, z, rng() < 0.75 ? 0 : 1]);
       }
-      for (let i = 0; i < n * 0.4; i++) { const x = rng() * 640, z = (rng() < 0.5 ? 1 : -1) * (24 + rng() * 25); pts.push([x, z, rng() < 0.7 ? 0 : 1]); }
+      for (let i = 0; i < n * 0.4; i++) { const x = (BG.config.field.runwayStart || 0) + rng() * BG.config.field.runwayLength, z = (rng() < 0.5 ? 1 : -1) * (24 + rng() * 25); pts.push([x, z, rng() < 0.7 ? 0 : 1]); }
       const dm = new T.Object3D();
       const head = new T.CircleGeometry(0.22, 10); head.rotateX(-Math.PI / 2);
       const kinds = [0xffd21f, 0xffffff];

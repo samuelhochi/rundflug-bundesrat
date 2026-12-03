@@ -9,7 +9,7 @@
   const BG = (window.BG = window.BG || {});
 
   BG.config = {
-    version: '3.3.1',
+    version: '3.5.0',
     title: '"Bilaterale III" – Rundflug mit Bundesrat',
     callsign: 'HB-TDD',
     callsignSpoken: 'Hotel Bravo Tango Delta Delta',
@@ -68,19 +68,20 @@
 
     // Geometrie Flugfeld (Weltkoordinaten)
     field: {
-      runwayLength: 640,
+      runwayStart: 100, // Pistenschwelle 30 (x), Piste 440 m: x = 100 … 540, Schwelle 12 bei x = 540
+      runwayLength: 440,
       runwayWidth: 32,
       parking: { x: 330, z: -100, heading: Math.PI }, // Tankstelle, Nase Richtung Schwelle 30
     },
 
     // Rollweg zur Piste 30: kurz, die letzten Meter im rechten Winkel zur Piste, dann Ausrichten auf Kurs 300° (Startposition)
-    taxiRoute: [[330, -100], [250, -100], [150, -100], [58, -100], [51.9, -98.8], [46.7, -95.3], [43.2, -90.1], [42.0, -84.0], [42, -40], [42, -16], [42, -9], [42.7, -5.6], [44.6, -2.6], [47.6, -0.7], [51.0, 0.0], [64, 0]],
+    taxiRoute: [[330, -100], [250, -100], [158, -100], [151.9, -98.8], [146.7, -95.3], [143.2, -90.1], [142.0, -84.0], [142, -40], [142, -16], [142, -9], [142.7, -5.6], [144.6, -2.6], [147.6, -0.7], [151.0, 0.0], [164, 0]],
     // befestigter Rollweg (Belag endet am Pistenrand z = −16)
-    taxiPaved: [[330, -100], [250, -100], [150, -100], [58, -100], [51.9, -98.8], [46.7, -95.3], [43.2, -90.1], [42.0, -84.0], [42, -40], [42, -16]],
+    taxiPaved: [[330, -100], [250, -100], [158, -100], [151.9, -98.8], [146.7, -95.3], [143.2, -90.1], [142.0, -84.0], [142, -40], [142, -16]],
     taxiBackPaved: [[421, -16], [425, -58], [400, -90], [350, -100], [330, -100]],
     // Platzrunde (Rechtsplatzrunde gemäss Skizze): Start → Upwind → Crosswind → Downwind → Base → Final → Piste
     patternRoute: [
-      [70, 0], [1650, 0], [1650, -1250], [-1850, -1250], [-1850, 0], [0, 0], [380, 0],
+      [170, 0], [1550, 0], [1550, -1000], [-1750, -1000], [-1750, 0], [100, 0], [380, 0],
     ],
     // Zurückrollen zum Vorfeld nach der Landung
     taxiBackRoute: [
@@ -102,11 +103,12 @@
       // nach der Landung auf Piste 30 bis zum Halt auf der Piste ausrollen
       stopRoute: [[300, 0], [400, 0]],
       // langsam zum Pistenende rollen, 180°-Wende (Rechtskurve) und auf die Pistenachse zurück
-      backtrackRoute: [[400, 0], [575, 0], [579.5, -0.6], [583.1, -2.8], [585, -7], [583.1, -11.2], [579.5, -13.4], [575, -14], [562, -12.5], [548, -6], [536, -1.2], [528, 0], [524, 0]],
+      backtrackRoute: [[400, 0], [515, 0], [519.5, -0.6], [523.1, -2.8], [525, -7], [523.1, -11.2], [519.5, -13.4], [515, -14], [502, -12.5], [488, -6], [476, -1.2], [468, 0], [464, 0]],
       // Linksplatzrunde Piste 12: Start → Upwind → Crosswind → Downwind → Base → Final → Piste 12
-      patternRoute: [[520, 0], [-1010, 0], [-1010, -1250], [2490, -1250], [2490, 0], [640, 0], [470, 0]],
+      patternRoute: [[460, 0], [-910, 0], [-910, -1000], [2390, -1000], [2390, 0], [540, 0], [260, 0]],
       // nach der Landung: über den Rollweg zurück zum Vorfeld
-      taxiBackRoute: [[520, 0], [452, 0], [436, -5], [426, -18], [425, -58], [400, -90], [350, -100], [330, -100]],
+      // nach der Landung über den Rollweg bei der Schwelle 30 zum Vorfeld
+      taxiBackRoute: [[520, 0], [200, 0], [160, -1.5], [147, -7], [142, -18], [142, -84], [143.2, -90.1], [146.7, -95.3], [151.9, -98.8], [158, -100], [250, -100], [330, -100]],
       triggers: {
         q2: { seg: 0, at: 0.45, name: 'Funkpunkt Upwind' },
         q3: { seg: 1, at: 0.25, name: 'Funkpunkt Crosswind' },

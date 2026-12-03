@@ -423,7 +423,7 @@
       if (s < c[2]) { alt = Math.min(f.patternAlt, Math.max(0, s - (this.sLift || 300)) * 0.118); spd = s < c[1] ? f.climbSpeed : f.climbSpeed + 1; rpm = 2450; }
       else if (s < c[3]) { const t = (s - c[2]) / (c[3] - c[2]); alt = t < 0.72 ? f.patternAlt : U.lerp(f.patternAlt, 235, (t - 0.72) / 0.28); spd = t < 0.75 ? f.downwindSpeed : U.lerp(f.downwindSpeed, f.baseSpeed, (t - 0.75) / 0.25); rpm = t < 0.72 ? 2300 : 1850; }
       else if (s < c[4]) { const t = (s - c[3]) / (c[4] - c[3]); alt = U.lerp(235, 160, t); spd = f.baseSpeed; rpm = 1750; }
-      else if (s < c[5]) { const t = (s - c[4]) / (c[5] - c[4]); alt = U.lerp(160, 7, t); spd = U.lerp(f.baseSpeed, f.finalSpeed, Math.min(1, t * 2)); rpm = 1550; }
+      else if (s < c[5]) { const t = (s - c[4]) / (c[5] - c[4]); alt = U.lerp(160, 3, t); spd = U.lerp(f.baseSpeed, f.finalSpeed, Math.min(1, t * 2)); rpm = 1550; }
       else { alt = -4; spd = 25; rpm = 1100; }
       return { y: GH + alt, spd, rpm };
     },
