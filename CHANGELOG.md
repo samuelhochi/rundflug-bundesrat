@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/). Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [3.5.1] – 2026-12-06
+
+### Geändert
+- Level 2: Artikel der Bundesverfassung in Fragen und Antworten einheitlich mit «BV» bezeichnet (z. B. «Artikel 144 BV»).
+
 ## [3.5.0] – 2026-12-03
 
 ### Geändert

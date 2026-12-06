@@ -156,7 +156,7 @@
       id: 12, num: 2, level: 2, phase: 'upwind',
       tower: 'Was hebt das Decision Shaping des Bundesrates auf?',
       answers: [
-        { text: 'Die Gewaltenteilung nach Artikel 144.', correct: true },
+        { text: 'Die Gewaltenteilung nach Artikel 144 BV.', correct: true },
         { text: 'Das Kollegialprinzip des Bundesrates.' },
         { text: 'Die Unabhängigkeit des Bundesgerichts.' },
       ],
@@ -169,7 +169,7 @@
       id: 13, num: 3, level: 2, phase: 'crosswind',
       tower: 'Welche Aufgabenteilung hebt die dynamische Rechtsübernahme auf?',
       answers: [
-        { text: 'Zwischen Aussenpolitik und Gesetzgebung nach Artikel 184.', correct: true },
+        { text: 'Zwischen Aussenpolitik und Gesetzgebung nach Artikel 184 BV.', correct: true },
         { text: 'Zwischen Nationalrat und Ständerat.' },
         { text: 'Zwischen Bund und Gemeinden bei den Steuern.' },
       ],
@@ -180,7 +180,7 @@
     },
     {
       id: 14, num: 4, level: 2, phase: 'downwind',
-      tower: 'Gibt es bei neuen EU-Rechtsakten eine Vernehmlassung nach Artikel 147?',
+      tower: 'Gibt es bei neuen EU-Rechtsakten eine Vernehmlassung nach Artikel 147 BV?',
       answers: [
         { text: 'Ja.' },
         { text: 'Nein.', correct: true },
@@ -192,7 +192,7 @@
     },
     {
       id: 15, num: 5, level: 2, phase: 'base',
-      tower: 'Was beschneidet die freie Willensbildung nach Artikel 34?',
+      tower: 'Was beschneidet die freie Willensbildung nach Artikel 34 BV?',
       answers: [
         { text: 'Die Ausgleichsmassnahmen der EU bei einem Volks-Nein.', correct: true },
         { text: 'Das Abstimmungsbüchlein des Bundes.' },
